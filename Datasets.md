@@ -4,6 +4,91 @@ QuaPy makes available several datasets that have been used in
 quantification literature, as well as an interface to allow
 anyone import their custom datasets.
 
+A _Dataset_ object in QuaPy is roughly a pair of _LabelledCollection_ objects,
+one playing the role of the training set, another the test set. 
+_LabelledCollection_ is a data class consisting of the (iterable) 
+instances and labels. This class handles most of the sampling functionality in QuaPy.
+Take a look at the following code:
+
+```python
+import quapy as qp
+import quapy.functional as F
+
+instances = [
+    '1st positive document', '2nd positive document',
+    'the only negative document',
+    '1st neutral document', '2nd neutral document', '3rd neutral document'
+]
+labels = [2, 2, 0, 1, 1, 1]
+
+data = qp.data.LabelledCollection(instances, labels)
+print(F.strprev(data.prevalence(), prec=2))
+```
+
+Output the class prevalences (showing 2 digit precision):
+```
+[0.17, 0.50, 0.33]
+```
+
+One can easily produce new samples at desired class prevalences:
+```python
+sample_size = 10
+prev = [0.4, 0.1, 0.5]
+sample = data.sampling(sample_size, *prev)
+
+print('instances:', sample.instances)
+print('labels:', sample.labels)
+print('prevalence:', F.strprev(sample.prevalence(), prec=2))
+```
+
+Which outputs: 
+```
+instances: ['the only negative document' '2nd positive document'
+ '2nd positive document' '2nd neutral document' '1st positive document'
+ 'the only negative document' 'the only negative document'
+ 'the only negative document' '2nd positive document'
+ '1st positive document']
+labels: [0 2 2 1 2 0 0 0 2 2]
+prevalence: [0.40, 0.10, 0.50]
+```
+
+Samples can be made consistent across different runs (e.g., to test
+different methods on the same exact samples) by sampling and retaining
+the indexes, that can then be used to generate the sample:
+
+```python
+index = data.sampling_index(sample_size, *prev)
+for method in methods:
+    sample = data.sampling_from_index(index)
+    ...
+```
+
+QuaPy also implements the artificial sampling protocol that produces (via a
+Python's generator) a series of _LabelledCollection_ objects with equidistant 
+prevalences ranging across the entire prevalence spectrum in the simplex space, e.g.:
+
+```python
+for sample in data.artificial_sampling_generator(sample_size=100, n_prevalences=5):
+    print(F.strprev(sample.prevalence(), prec=2))
+```
+
+produces one sampling for each (valid) combination of prevalences originating from
+splitting the range [0,1] into n_prevalences=5 points (i.e., [0, 0.25, 0.5, 0.75, 1]), 
+that is:
+```
+[0.00, 0.00, 1.00]
+[0.00, 0.25, 0.75]
+[0.00, 0.50, 0.50]
+[0.00, 0.75, 0.25]
+[0.00, 1.00, 0.00]
+[0.25, 0.00, 0.75]
+...
+[1.00, 0.00, 0.00]
+```
+
+See the [Evaluation wiki](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation) for 
+further details on how to use the artificial sampling protocol to properly
+evaluate a quantification method.
 
 
 ## Reviews Datasets
@@ -222,7 +307,7 @@ inferred from the labels, but that requires at least one positive example for
 all classes to be present in the collection).
 
 The same _loader_func_ can be passed to a Dataset, along with two 
-pathds, in order to create a training and test pair of LabelledCollections.
+paths, in order to create a training and test pair of LabelledCollections.
 E.g.:
 
 ```python
