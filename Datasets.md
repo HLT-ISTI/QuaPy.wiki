@@ -25,6 +25,12 @@ In Proceedings of the 27th ACM International Conference on
 Information and Knowledge Management (pp. 1775-1778).
 ```
 
+The list of reviews ids is available in the list:
+
+```python
+qp.datasets.REVIEWS_SENTIMENT_DATASETS
+```
+
 Some statistics of the fhe available datasets are summarized below:
 
 | Dataset | classes | train size | test size | train prev | test prev | type |
@@ -75,18 +81,17 @@ Some details can be found below:
 
 | Dataset | classes | train size | test size | features | train prev | test prev | type |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|---| 
-| gasp | 3 | 8788 | 3765 | [0.421, 0.496, 0.082] | [0.407, 0.507, 0.086] | sparse |
-| hcr | 3 | 1594 | 798 | [0.546, 0.211, 0.243] | [0.640, 0.167, 0.193] | sparse |
-| omd | 3 | 1839 | 787 | [0.463, 0.271, 0.266] | [0.437, 0.283, 0.280] | sparse |
-| sanders | 3 | 2155 | 923 | [0.161, 0.691, 0.148] | [0.164, 0.688, 0.148] | sparse |
-| semeval13 | 3 | 11338 | 3813 | [0.159, 0.470, 0.372] | [0.158, 0.430, 0.412] | sparse |
-| semeval14 | 3 | 11338 | 1853 | [0.159, 0.470, 0.372] | [0.109, 0.361, 0.530] | sparse |
-| semeval15 | 3 | 11338 | 2390 | [0.159, 0.470, 0.372] | [0.153, 0.413, 0.434] | sparse |
-| semeval16 | 3 | 8000 | 2000 | [0.157, 0.351, 0.492] | [0.163, 0.341, 0.497] | sparse |
-| sst | 3 | 2971 | 1271 | [0.261, 0.452, 0.288] | [0.207, 0.481, 0.312] | sparse |
-| wa | 3 | 2184 | 936 | [0.305, 0.414, 0.281] | [0.282, 0.446, 0.272] | sparse |
-| wb | 3 | 4259 | 1823 | [0.270, 0.392, 0.337] | [0.274, 0.392, 0.335] | sparse |
-
+| gasp | 3 | 8788 | 3765 | 694582 | [0.421, 0.496, 0.082] | [0.407, 0.507, 0.086] | sparse |
+| hcr | 3 | 1594 | 798 | 222046 | [0.546, 0.211, 0.243] | [0.640, 0.167, 0.193] | sparse |
+| omd | 3 | 1839 | 787 | 199151 | [0.463, 0.271, 0.266] | [0.437, 0.283, 0.280] | sparse |
+| sanders | 3 | 2155 | 923 | 229399 | [0.161, 0.691, 0.148] | [0.164, 0.688, 0.148] | sparse |
+| semeval13 | 3 | 11338 | 3813 | 1215742 | [0.159, 0.470, 0.372] | [0.158, 0.430, 0.412] | sparse |
+| semeval14 | 3 | 11338 | 1853 | 1215742 | [0.159, 0.470, 0.372] | [0.109, 0.361, 0.530] | sparse |
+| semeval15 | 3 | 11338 | 2390 | 1215742 | [0.159, 0.470, 0.372] | [0.153, 0.413, 0.434] | sparse |
+| semeval16 | 3 | 8000 | 2000 | 889504 | [0.157, 0.351, 0.492] | [0.163, 0.341, 0.497] | sparse |
+| sst | 3 | 2971 | 1271 | 376132 | [0.261, 0.452, 0.288] | [0.207, 0.481, 0.312] | sparse |
+| wa | 3 | 2184 | 936 | 248563 | [0.305, 0.414, 0.281] | [0.282, 0.446, 0.272] | sparse |
+| wb | 3 | 4259 | 1823 | 404333 | [0.270, 0.392, 0.337] | [0.274, 0.392, 0.335] | sparse |
 ## UCI Machine Learning
 
 A set of 32 datasets from the [UCI Machine Learning repository](https://archive.ics.uci.edu/ml/datasets.php) 
@@ -131,41 +136,41 @@ Above code will allow to conduct a 2x5FCV evaluation on the "yeast" dataset.
 All datasets come in numerical form (dense matrices); some statistics
 are summarized below.
 
-| Dataset | classes | train size | test size | features | train prev | test prev | type |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|---| 
-| acute.a | 2 | 120 | [0.508, 0.492] | dense |
-| acute.b | 2 | 120 | [0.583, 0.417] | dense |
-| balance.1 | 2 | 625 | [0.539, 0.461] | dense |
-| balance.2 | 2 | 625 | [0.922, 0.078] | dense |
-| balance.3 | 2 | 625 | [0.539, 0.461] | dense |
-| breast-cancer | 2 | 683 | [0.350, 0.650] | dense |
-| cmc.1 | 2 | 1473 | [0.573, 0.427] | dense |
-| cmc.2 | 2 | 1473 | [0.774, 0.226] | dense |
-| cmc.3 | 2 | 1473 | [0.653, 0.347] | dense |
-| ctg.1 | 2 | 2126 | [0.222, 0.778] | dense |
-| ctg.2 | 2 | 2126 | [0.861, 0.139] | dense |
-| ctg.3 | 2 | 2126 | [0.917, 0.083] | dense |
-| german | 2 | 1000 | [0.300, 0.700] | dense |
-| haberman | 2 | 306 | [0.735, 0.265] | dense |
-| ionosphere | 2 | 351 | [0.641, 0.359] | dense |
-| iris.1 | 2 | 150 | [0.667, 0.333] | dense |
-| iris.2 | 2 | 150 | [0.667, 0.333] | dense |
-| iris.3 | 2 | 150 | [0.667, 0.333] | dense |
-| mammographic | 2 | 830 | [0.514, 0.486] | dense |
-| pageblocks.5 | 2 | 5473 | [0.979, 0.021] | dense |
-| semeion | 2 | 1593 | [0.901, 0.099] | dense |
-| sonar | 2 | 208 | [0.534, 0.466] | dense |
-| spambase | 2 | 4601 | [0.606, 0.394] | dense |
-| spectf | 2 | 267 | [0.794, 0.206] | dense |
-| tictactoe | 2 | 958 | [0.653, 0.347] | dense |
-| transfusion | 2 | 748 | [0.762, 0.238] | dense |
-| wdbc | 2 | 569 | [0.627, 0.373] | dense |
-| wine.1 | 2 | 178 | [0.669, 0.331] | dense |
-| wine.2 | 2 | 178 | [0.601, 0.399] | dense |
-| wine.3 | 2 | 178 | [0.730, 0.270] | dense |
-| wine-q-red | 2 | 1599 | [0.465, 0.535] | dense |
-| wine-q-white | 2 | 4898 | [0.335, 0.665] | dense |
-| yeast | 2 | 1484 | [0.711, 0.289] | dense |
+| Dataset | classes | instances | features | prev | type |
+|---|:---:|:---:|:---:|:---:|---| 
+| acute.a | 2 | 120 | 6 | [0.508, 0.492] | dense |
+| acute.b | 2 | 120 | 6 | [0.583, 0.417] | dense |
+| balance.1 | 2 | 625 | 4 | [0.539, 0.461] | dense |
+| balance.2 | 2 | 625 | 4 | [0.922, 0.078] | dense |
+| balance.3 | 2 | 625 | 4 | [0.539, 0.461] | dense |
+| breast-cancer | 2 | 683 | 9 | [0.350, 0.650] | dense |
+| cmc.1 | 2 | 1473 | 9 | [0.573, 0.427] | dense |
+| cmc.2 | 2 | 1473 | 9 | [0.774, 0.226] | dense |
+| cmc.3 | 2 | 1473 | 9 | [0.653, 0.347] | dense |
+| ctg.1 | 2 | 2126 | 22 | [0.222, 0.778] | dense |
+| ctg.2 | 2 | 2126 | 22 | [0.861, 0.139] | dense |
+| ctg.3 | 2 | 2126 | 22 | [0.917, 0.083] | dense |
+| german | 2 | 1000 | 24 | [0.300, 0.700] | dense |
+| haberman | 2 | 306 | 3 | [0.735, 0.265] | dense |
+| ionosphere | 2 | 351 | 34 | [0.641, 0.359] | dense |
+| iris.1 | 2 | 150 | 4 | [0.667, 0.333] | dense |
+| iris.2 | 2 | 150 | 4 | [0.667, 0.333] | dense |
+| iris.3 | 2 | 150 | 4 | [0.667, 0.333] | dense |
+| mammographic | 2 | 830 | 5 | [0.514, 0.486] | dense |
+| pageblocks.5 | 2 | 5473 | 10 | [0.979, 0.021] | dense |
+| semeion | 2 | 1593 | 256 | [0.901, 0.099] | dense |
+| sonar | 2 | 208 | 60 | [0.534, 0.466] | dense |
+| spambase | 2 | 4601 | 57 | [0.606, 0.394] | dense |
+| spectf | 2 | 267 | 44 | [0.794, 0.206] | dense |
+| tictactoe | 2 | 958 | 9 | [0.653, 0.347] | dense |
+| transfusion | 2 | 748 | 4 | [0.762, 0.238] | dense |
+| wdbc | 2 | 569 | 30 | [0.627, 0.373] | dense |
+| wine.1 | 2 | 178 | 13 | [0.669, 0.331] | dense |
+| wine.2 | 2 | 178 | 13 | [0.601, 0.399] | dense |
+| wine.3 | 2 | 178 | 13 | [0.730, 0.270] | dense |
+| wine-q-red | 2 | 1599 | 11 | [0.465, 0.535] | dense |
+| wine-q-white | 2 | 4898 | 11 | [0.335, 0.665] | dense |
+| yeast | 2 | 1484 | 8 | [0.711, 0.289] | dense |
 
 ### Issues:
 All datasets will be downloaded automatically the first time they are requested, and
