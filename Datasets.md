@@ -110,7 +110,7 @@ In Proceedings of the 27th ACM International Conference on
 Information and Knowledge Management (pp. 1775-1778).
 ```
 
-The list of reviews ids is available in the list:
+The list of reviews ids is available in:
 
 ```python
 qp.datasets.REVIEWS_SENTIMENT_DATASETS
@@ -139,7 +139,7 @@ import quapy as qp
 data = qp.datasets.fetch_twitter('gasp', for_model_selection=True)
 ```
 
-The dataset was used in:
+The datasets were used in:
 
 ```
 Gao, W., & Sebastiani, F. (2015, August). 
@@ -299,15 +299,15 @@ def load(cls, path:str, loader_func:callable):
 ```
 
 indicating that any _loader_func_ (e.g., a user-defined one) which 
-returns valid arguments for initializing a LabelledCollection object will allow
-to load any collection. In particular, the LabelledCollection receives as 
+returns valid arguments for initializing a _LabelledCollection_ object will allow
+to load any collection. In particular, the _LabelledCollection_ receives as 
 arguments the instances (as an iterable) and the labels (as an iterable) and,
 additionally, the number of classes can be specified (it would otherwise be
 inferred from the labels, but that requires at least one positive example for
 all classes to be present in the collection).
 
 The same _loader_func_ can be passed to a Dataset, along with two 
-paths, in order to create a training and test pair of LabelledCollections.
+paths, in order to create a training and test pair of _LabelledCollection_s.
 E.g.:
 
 ```python
