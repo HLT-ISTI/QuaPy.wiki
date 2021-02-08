@@ -129,7 +129,7 @@ Some statistics of the fhe available datasets are summarized below:
 
 11 Twitter datasets for sentiment analysis.
 Text is not accessible, and the documents were made available
-on tf-idf format. Each dataset presents two splits: a train/val
+in tf-idf format. Each dataset presents two splits: a train/val
 split for model selection purposes, and a train+val/test split
 for model evaluation. The following code exemplifies how to load
 a twitter dataset for model selection. 
@@ -307,8 +307,8 @@ inferred from the labels, but that requires at least one positive example for
 all classes to be present in the collection).
 
 The same _loader_func_ can be passed to a Dataset, along with two 
-paths, in order to create a training and test pair of _LabelledCollection_s.
-E.g.:
+paths, in order to create a training and test pair of _LabelledCollection_,
+e.g.:
 
 ```python
 import quapy as qp
@@ -325,7 +325,8 @@ data = qp.data.Dataset.load(train_path, test_path, my_custom_loader)
 
 QuaPy implements a number of preprocessing functions in the package _qp.data.preprocessing_, including:
 
-* tfidf vectorization 
-* reducing the number of columns based on term frequency
-* standardization
-* indexing (i.e., transforming textual tokens into lists of numeric ids) 
+* _text2tfidf_: tfidf vectorization 
+* _reduce_columns_: reducing the number of columns based on term frequency
+* _standardize_: transforms the column values into z-scores (i.e., subtract the mean and normalizes by the standard deviation, so
+that the column values have zero mean and unit variance).
+* _index_: transforms textual tokens into lists of numeric ids) 
