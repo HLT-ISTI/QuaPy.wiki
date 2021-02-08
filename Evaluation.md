@@ -50,15 +50,16 @@ indicating the value for the smoothing parameter epsilon.
 Traditionally, this value is set to 1/(2T) in past literature,
 with T the sampling size. One could either pass this value
 to the function each time, or to set a QuaPy's environment 
-variable _SAMPLE_SIZE_ once, and ommit this argument (recommended);
+variable _SAMPLE_SIZE_ once, and ommit this argument 
+thereafter (recommended);
 e.g.:
 
 ```python
 qp.environ['SAMPLE_SIZE'] = 100  # once for all
-true_prev = np.asarray([0.5, 0.3, 0.2])
+true_prev = np.asarray([0.5, 0.3, 0.2])  # let's assume 3 classes
 estim_prev = np.asarray([0.1, 0.3, 0.6])
 error = qp.error.mrae(true_prev, estim_prev)
-print(f'mrae({F.strprev(true_prev)}, {F.strprev(estim_prev)}) = {error:.3f}')
+print(f'mrae({true_prev}, {estim_prev}) = {error:.3f}')
 ```
 
 will print:
@@ -71,6 +72,7 @@ error functions from strings using, e.g.:
 
 ```python
 error_function = qp.error.from_name('mse')
+error = error_function(true_prev, estim_prev)
 ```
 
 ## Evaluation Protocols
@@ -79,8 +81,8 @@ QuaPy implements the so-called "artificial sampling protocol",
 according to which a test set is used to generate samplings at
 desired prevalences of fixed size and covering the full spectrum
 of prevalences. This protocol is called "artificial" in contrast 
-to the "natural prevalence sampling", i.e., a protocol that,
-despite introducing variability during sampling, approximately 
+to the "natural prevalence sampling" protocol that,
+despite introducing some variability during sampling, approximately 
 preserves the training class prevalence.
 
 In the artificial sampling procol, the user specifies the number
@@ -156,14 +158,14 @@ df = qp.evaluation.artificial_sampling_report(
     n_prevpoints=11,  # how many prevalence points will be extracted from the interval [0, 1] for each category
     n_repetitions=1,  # number of times each prevalence will be used to generate a test sample
     n_jobs=-1,  # indicates the number of parallel workers (-1 indicates, as in sklearn, all CPUs)
-    random_seed=42,  # setting a random seed allows to replicate the samples (if the method is stochastic, results might vary)
+    random_seed=42,  # setting a random seed allows to replicate the test samples across runs
     error_metrics=['mae', 'mrae', 'mkld'],  # specify the evaluation metrics
     verbose=True  # set to True to show some standard-line outputs
 )
 ````
 
-The resulting report is a pandas' dataframe that can be directly printed
-We set some pandas displaying options just to make the output clearer; 
+The resulting report is a pandas' dataframe that can be directly printed.
+Here, we set some display options from pandas just to make the output clearer; 
 note also that the estimated prevalences are shown as strings using the
 function strprev function that simply converts a prevalence into a 
 string representing it, with a fixed decimal precision (default 3):
@@ -212,9 +214,9 @@ dtype: float64
 
 Other evaluation functions include:
 
-* artificial_sampling_eval: that compute the evaluation for a 
-given evaluation metric, returning the average instead of the dataframe.
-* artificial_sampling_prediction: that returns two np.arrays containing the
+* _artificial_sampling_eval_: that computes the evaluation for a 
+given evaluation metric, returning the average instead of a dataframe.
+* _artificial_sampling_prediction_: that returns two np.arrays containing the
 true prevalences and the estimated prevalences. 
 
-See the documentation for more details.
+See the documentation for further details.
