@@ -1,8 +1,8 @@
 # Quantification Methods
 
-Most quantification methods can be categorized as belonging to
+Quantification methods can be categorized as belonging to
 _aggregative_ and _non-aggregative_ groups. 
-Most methods included in QuaPy at the moment are of type _aggregative_,
+Most methods included in QuaPy at the moment are of type _aggregative_
 (though we plan to add many more methods in the near future), i.e.,
 are methods characterized by the fact that
 quantification is performed as an aggregation function of the individual
@@ -28,7 +28,7 @@ used to work with scikit-learn since the class structure of QuaPy
 is directly inspired by scikit-learn's _Estimators_. Functions
 _fit_ and _quantify_ are used to train the model and to provide
 class estimations (the reason why
-scikit-learn' structure has not been adopted as is here responds to 
+scikit-learn' structure has not been adopted _as is_ in QuaPy responds to 
 the fact that scikit-learn's _predict_ function is expected to return
 one output for each input element --e.g., a predicted label for each
 instance in a sample-- while in quantification the output for a sample
@@ -115,7 +115,7 @@ test = dataset.test
 svm = LinearSVC()
 
 # instantiate a Classify & Count with the SVM
-# (an alias is found in qp.method.aggregative.ClassifyAndCount
+# (an alias is available in qp.method.aggregative.ClassifyAndCount)
 model = qp.method.aggregative.CC(svm)
 model.fit(training)
 estim_prevalence = model.quantify(test.instances)
@@ -133,7 +133,7 @@ binary classification) that are estimated on a validation split
 of the labelled set. In this case, the __init__ method of
 ACC defines an additional parameter, _val_split_ which, by
 default, is set to 0.4 and so, the 40% of the labelled data
-will be used to estimate the parameters for adjusting the
+will be used for estimating the parameters for adjusting the
 predictions. This parameters can also be set with an integer,
 indicating that the parameters should be estimated by means of
 _k_-fold cross-validation, for which the integer indicates the
@@ -173,22 +173,21 @@ to a _CalibratedClassifier_ instance. Note that calibration can only
 be applied to hard classifiers when _fit_learner=True_; an exception 
 will be raised otherwise.
 
-Finally, note that everything we said aboud ACC and PCC
-apply to PACC as well.
+Lastly, everything we said aboud ACC and PCC
+applies to PACC as well.
 
 
 ## Expectation Maximization (EMQ)
 
 The Expectation Maximization Quantifier (EMQ), also known as
-the SLD, is available at _qp.method.aggregative.EMQ_ or the 
+the SLD, is available at _qp.method.aggregative.EMQ_ or via the 
 alias _qp.method.aggregative.ExpectationMaximizationQuantifier_. 
 The method is described in:
 
 _Saerens, M., Latinne, P., and Decaestecker, C. (2002). Adjusting the outputs of a classifier
 to new a priori probabilities: A simple procedure. Neural Computation, 14(1):21–41._
 
-This
-method works with a probabilistic classifier (if the classifier
+EMQ works with a probabilistic classifier (if the classifier
 given as input is a hard one, a calibration will be attempted).
 Although this method was originally proposed for improving the
 posterior probabilities of a probabilistic classifier, and not
