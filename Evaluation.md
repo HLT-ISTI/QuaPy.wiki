@@ -127,6 +127,16 @@ that will print:
 by setting n_prevpoints=30 the number of evaluations for 4 classes will be 4960
 ```
 
+The cost of evaluation will depend on the values of _n_prevpoints_, _n_classes_, 
+and _n_repeats_. Since it might sometimes be cumbersome to control the overall
+cost of an experiment having to do with the number of combinations that
+will be generated for a particular setting of these arguments (particularly
+when _n_classes>2_), evaluation functions
+typically allow the user to rather specify an _evaluation budget_, i.e., a maximum
+number of samplings to generate. By specifying this argument, one could avoid
+specifying _n_prevpoints_, and the value for it that would lead to a closer 
+number of evaluation budget, without surpassing it, will be automatically set.  
+
 The following script shows a full example in which a PACC model relying 
 on a Logistic Regressor classifier is
 tested on the _kindle_ dataset by means of the artificial prevalence
