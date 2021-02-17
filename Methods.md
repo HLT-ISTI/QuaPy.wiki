@@ -37,6 +37,8 @@ and _get_params_ allow a
 [model selector](https://github.com/HLT-ISTI/QuaPy/wiki/Model-Selection) 
 to automate the process of hyperparameter search.
 
+## Aggregative Methods
+
 All quantification methods are implemented as part of the
 _qp.method_ package. In particular, _aggregative_ methods are defined in
 _qp.method.aggregative_, and extend _AggregativeQuantifier(BaseQuantifier)_.
@@ -88,7 +90,7 @@ QuaPy leverages this property to speed-up any procedure having to do with
 quantification over samples, as is customarily done in model selection or 
 in evaluation.
 
-## The Classify & Count variants
+### The Classify & Count variants
 
 QuaPy implements the four CC variants, i.e.:
 
@@ -177,7 +179,7 @@ Lastly, everything we said aboud ACC and PCC
 applies to PACC as well.
 
 
-## Expectation Maximization (EMQ)
+### Expectation Maximization (EMQ)
 
 The Expectation Maximization Quantifier (EMQ), also known as
 the SLD, is available at _qp.method.aggregative.EMQ_ or via the 
@@ -209,7 +211,7 @@ estim_prevalence = model.quantify(dataset.test.instances)
 ```
 
 
-## Hellinger Distance y (HDy)
+### Hellinger Distance y (HDy)
 
 The method HDy is described in:
 
@@ -246,7 +248,7 @@ model.fit(dataset.training)
 estim_prevalence = model.quantify(dataset.test.instances)
 ```
 
-## Explicit Loss Minimization
+### Explicit Loss Minimization
 
 The Explicit Loss Minimization (ELM) represent a family of methods
 based on structured output learning, i.e., quantifiers relying on 
@@ -322,6 +324,88 @@ model.fit(dataset.training)
 estim_prevalence = model.quantify(dataset.test.instances)
 ```
 
-## Ensembles
+## Meta Models
 
-## Neural Approaches
+By _meta_ models we mean quantification methods that are defined on top of other
+quantification methods, and that thus do not squarely belong to the aggregative nor
+the non-aggregative group (indeed, _meta_ models could use quantifiers from any of those
+groups).
+_Meta_ models are implemented in the _qp.method.meta_ module.
+
+### Ensembles
+
+QuaPy implements (some of) the variants proposed in:
+
+* _Pérez-Gállego, P., Quevedo, J. R., & del Coz, J. J. (2017).
+Using ensembles for problems with characterizable changes in data distribution: A case study on quantification.
+Information Fusion, 34, 87-100._
+* _Pérez-Gállego, P., Castano, A., Quevedo, J. R., & del Coz, J. J. (2019). 
+    Dynamic ensemble selection for quantification tasks. 
+    Information Fusion, 45, 1-15._
+
+The following code shows how to instantiate an Ensemble of 30 _Adjusted Classify & Count_ (ACC) 
+quantifiers operating with a _Logistic Regressor_ (LR) as the base classifier, and using the
+_average_ as the aggregation policy (see the original article for further details).
+The last parameter indicates to use all processors for parallelization.
+
+```python
+import quapy as qp
+from quapy.method.aggregative import ACC
+from quapy.method.meta import Ensemble
+from sklearn.linear_model import LogisticRegression
+
+dataset = qp.datasets.fetch_UCIDataset('haberman')
+
+model = Ensemble(quantifier=ACC(LogisticRegression()), size=30, policy='ave', n_jobs=-1)
+model.fit(dataset.training)
+estim_prevalence = model.quantify(dataset.test.instances)
+```
+
+Other aggregation policies implemented in QuaPy include:
+* 'ptr' for applying a dynamic selection based on the training prevalence of the ensemble's members
+* 'ds' for applying a dynamic selection based on the Hellinger Distance
+* _any valid quantification measure_ (e.g., 'mse') for performing a static selection based on
+the performance estimated for each member of the ensemble in terms of that evaluation metric.
+  
+When using any of the above options, it is important to set the _red_size_ parameter, which 
+informs of the number of members to retain.
+
+Please, check the [model selection](https://github.com/HLT-ISTI/QuaPy/wiki/Model-Selection)
+wiki if you want to optimize the hyperparameters of ensemble for classification or quantification.
+
+### The QuaNet neural network
+
+QuaPy offers an implementation of QuaNet, a deep lening model presented in:
+
+_Esuli, A., Moreo, A., & Sebastiani, F. (2018, October). 
+A recurrent neural network for sentiment quantification. 
+In Proceedings of the 27th ACM International Conference on 
+Information and Knowledge Management (pp. 1775-1778)._
+
+This model requires _torch_ to be installed. 
+QuaNet also requires a classifier that can provide embedded representations
+of the inputs. 
+The following is an example of use in which we use a CNN as a probabilist classifier and
+use the last layer representation as the document embedding:
+
+```python
+import quapy as qp
+from quapy.method.meta import QuaNet
+from classification.neural import NeuralClassifierTrainer, CNNnet
+
+# use samples of 100 elements
+qp.environ['SAMPLE_SIZE'] = 100
+
+# load the kindle dataset as text, and convert words to numerical indexes
+dataset = qp.datasets.fetch_reviews('kindle', pickle=True)
+qp.data.preprocessing.index(dataset, min_df=5, inplace=True)
+
+# the text classifier is a CNN trained by NeuralClassifierTrainer
+cnn = CNNnet(dataset.vocabulary_size, dataset.n_classes)
+learner = NeuralClassifierTrainer(cnn, device='cuda')
+
+# train QuaNet
+model = QuaNet(learner, qp.environ['SAMPLE_SIZE'], device='cuda')
+model.fit(dataset.training)
+estim_prevalence = model.quantify(dataset.test.instances)
+```

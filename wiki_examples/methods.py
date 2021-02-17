@@ -1,4 +1,3 @@
-
 import quapy as qp
 import quapy.functional as F
 from sklearn.svm import LinearSVC
@@ -74,15 +73,57 @@ from sklearn.svm import LinearSVC
 # # instantiate the ELM method indicating the loss
 # model = qp.method.aggregative.ELM(loss='mycustomloss')
 
+# import quapy as qp
+# from quapy.method.aggregative import SVMQ, OneVsAll
+#
+# # load a single-label dataset (this one contains 3 classes)
+# dataset = qp.datasets.fetch_twitter('hcr', min_df=20, pickle=True)
+# print('loaded')
+# # let qp know where svmperf is
+# qp.environ['SVMPERF_HOME'] = './svm_perf_quantification'
+#
+# model = OneVsAll(SVMQ(), n_jobs=-1)  # run them on parallel
+# model.fit(dataset.training)
+# estim_prevalence = model.quantify(dataset.test.instances)
+
 import quapy as qp
-from quapy.method.aggregative import SVMQ, OneVsAll
+
+from quapy.method.aggregative import ACC
+from quapy.method.meta import Ensemble, EACC
+from sklearn.linear_model import LogisticRegression
 
 # load a single-label dataset (this one contains 3 classes)
-dataset = qp.datasets.fetch_twitter('hcr', pickle=True)
+# dataset = qp.datasets.fetch_UCIDataset('haberman')
 
-# let qp know where svmperf is
-qp.environ['SVMPERF_HOME'] = '../svm_perf_quantification'
+# model = Ensemble(quantifier=ACC(LogisticRegression()), size=30, policy='ave', n_jobs=-1)
+# model.fit(dataset.training)
+# estim_prevalence = model.quantify(dataset.test.instances)
 
-model = OneVsAll(SVMQ(), n_jobs=-1)  # run them on parallel
+# from sklearn.model_selection import GridSearchCV
+# import numpy as np
+# lr = GridSearchCV(LogisticRegression(), param_grid={'C': np.logspace(-3,-3, 6)}, cv=5, n_jobs=-1)
+# model = Ensemble(quantifier=ACC(lr), size=30, red_size=15, policy='mse')
+#
+# model.fit(dataset.training)
+# estim_prevalence = model.quantify(dataset.test.instances)
+
+# model = EACC(learner=LogisticRegression(), optim='f1e', param_grid=, size=30, red_size=15, policy='ptr')
+
+# model.fit(dataset.training)
+# estim_prevalence = model.quantify(dataset.test.instances)
+
+import quapy as qp
+from quapy.method.meta import QuaNet
+from classification.neural import NeuralClassifierTrainer, CNNnet
+
+qp.environ['SAMPLE_SIZE'] = 100
+dataset = qp.datasets.fetch_reviews('kindle', pickle=True)
+
+# convert words to numerical indexes
+qp.data.preprocessing.index(dataset, min_df=5, inplace=True)
+
+cnn = CNNnet(dataset.vocabulary_size, dataset.n_classes)
+learner = NeuralClassifierTrainer(cnn, device='cuda')
+model = QuaNet(learner, qp.environ['SAMPLE_SIZE'], device='cuda')
 model.fit(dataset.training)
 estim_prevalence = model.quantify(dataset.test.instances)
