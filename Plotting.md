@@ -240,8 +240,9 @@ qp.plot.error_by_drift(method_names, true_prevs, estim_prevs, tr_prevs,
 
 ![diag plot on IMDb](./wiki_examples/selected_plots/err_drift.png)
 
-remember that any plot can be generated _across many datasets_, and 
-that this would probably derive in a more solid comparison. 
+Remember that any plot can be generated _across many datasets_, and 
+that this would probably result in a more solid comparison. 
 In those cases, however, it is likely that the variances of each 
 method get higher, to the detriment of the visualization. 
-We recommend to set _show_std=False_ in order to hide the color bands.
+We recommend to set _show_std=False_ in those cases 
+in order to hide the color bands.
