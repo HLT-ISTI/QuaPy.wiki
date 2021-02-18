@@ -227,8 +227,8 @@ in terms of any evaluation measure for quantification (like the
 ones available in _qp.error_) and can thus be computed 
 irrespectively of the number of classes.
 
-The following shows the plot that the following call 
-generates for the 4 CC variants, using 10 bins for the drift
+The following shows how to generate the plot for the 4 CC variants, 
+using 10 bins for the drift
 and _absolute error_ as the measure of the error (the
 drift is always computed in terms of _absolute error_ since
 other errors are harder to interpret):
