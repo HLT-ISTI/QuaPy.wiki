@@ -194,7 +194,7 @@ at 50% behaves as an unbiased estimator of the positive class
 prevalence.
 
 The function _qp.plot.binary_bias_bins_ allows the user to 
-plot box plots broken down by the true test prevalence. 
+generate box plots broken down by the true test prevalence. 
 To this aim, an argument _nbins_ is passed which indicates
 how many isometric subintervals to take. For example 
 the following plot is produced for _nbins=3_:
