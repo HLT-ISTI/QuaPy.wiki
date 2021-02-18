@@ -114,7 +114,7 @@ are '.png' or '.pdf'). If this path is not provided, then the plot
 will be shown but not saved. 
 The resulting plot should look like:
 
-![diagonal plot on Kindle](./selected_plots/bin_diag.png)
+![diagonal plot on Kindle](./wiki_examples/selected_plots/bin_diag.png)
 
 Note that in this case, we are also indicating the training 
 prevalence, which is plotted in the diagonal a as cyan dot.
