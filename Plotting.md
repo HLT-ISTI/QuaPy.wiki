@@ -97,7 +97,7 @@ the plots that can be generated are explained below.
 The _diagonal_ plot shows a very insightful view of the 
 quantifier's performance. It plots the predicted class
 prevalence (in the y-axis) against the true class prevalence
-(in the x-axis). Unfortunately, is limited to binary quantification,
+(in the x-axis). Unfortunately, it is limited to binary quantification,
 although one can simply generate as many _diagonal_ plots as 
 classes there are by indicating which class should be considered
 the target of the plot. 
@@ -170,12 +170,13 @@ def gen_data():
     method_data = []
     for training_prevalence in np.linspace(0.1, 0.9, 9):
         training_size = 5000
-        # since the problem is binary, it suffices to specify the negative prevalence, since the positive is constrained
+        # since the problem is binary, it suffices to specify the negative prevalence (the positive is constrained)
         training = data.training.sampling(training_size, 1-training_prevalence)
         model.fit(training)
         true_prev, estim_prev = qp.evaluation.artificial_sampling_prediction(
             model, data.test, qp.environ['SAMPLE_SIZE'], n_repetitions=100, n_prevpoints=21
         )
+        # method names can contain Latex syntax
         method_name = 'CC$_{'+f'{int(100*training_prevalence)}' + '\%}$'
         method_data.append((method_name, true_prev, estim_prev, training.prevalence()))
 
@@ -195,15 +196,16 @@ prevalence.
 The function _qp.plot.binary_bias_bins_ allows the user to 
 plot box plots broken down by the true test prevalence. 
 To this aim, an argument _nbins_ is passed which indicates
-how many isometric subintervals to take, e.g., for _nbins=3_
-the following plot is produced for the abovementioned experiment:
+how many isometric subintervals to take. For example 
+the following plot is produced for _nbins=3_:
 
 ![bias plot on IMDb](./wiki_examples/selected_plots/bin_bias_bin_cc.png)
 
-Interestingly, the seemingly unbiased estimator (CC at 50%) happens to display
-a positive bias (or a tendency to overestimate) when the true prevalence
-of the positive class is below 33%, and a negative bias (or a tendency to
-underestimate) when the true prevalence is beyond 66%.
+Interestingly enough, the seemingly unbiased estimator (CC at 50%) happens to display
+a positive bias (or a tendency to overestimate) in cases of low prevalence 
+(i.e., when the true prevalence of the positive class is below 33%), 
+and a negative bias (or a tendency to underestimate) in cases of high prevalence 
+(i.e., when the true prevalence is beyond 67%).
 
 Out of curiosity, the diagonal plot for this experiment looks like:
 
