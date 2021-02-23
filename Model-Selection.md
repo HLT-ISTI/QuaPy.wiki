@@ -5,16 +5,17 @@ can strongly depend on a good choice of model hyper-parameters.
 The process whereby those hyper-parameters are chosen is
 typically known as _Model Selection_, and typically consists of
 testing different settings and picking the one that performed
-best in a held-out validation set.
+best in a held-out validation set in terms of any given
+evaluation measure.
 
 ## Targeting a Quantification-oriented loss
 
 The task being optimized determines the evaluation protocol,
 i.e., the criteria according to which the performance of 
-any given method for solving it can be assessed.
+any given method for solving is to be assessed.
 As a task on its own right, quantification should impose
 its own model selection strategies, i.e., strategies 
-aimed at finding appropriate configurations, 
+aimed at finding appropriate configurations 
 specifically designed for the task of quantification. 
 
 Quantification has long been regarded as an add-on of
@@ -27,18 +28,19 @@ arXiv preprint arXiv:2011.02552 (2020)._
 that specific model selection strategies should
 be adopted for quantification. That is, model selection
 strategies for quantification should target 
-quantification-oriented losses and be tested in scenarios
-characterized by prior probability shift.
+quantification-oriented losses and be tested in a variety
+of scenarios exhibiting different degrees of prior 
+probability shift.
 
 The class
 _qp.model_selection.GridSearchQ_
 implements a grid-search exploration over the space of 
-hyper-parameter combinations that evaluates each such 
-combination by means of a given quantification-oriented
+hyper-parameter combinations that evaluates each  
+combination of hyper-parameters 
+by means of a given quantification-oriented
 error metric (e.g., any of the error functions implemented
 in _qp.error_) and according to the  
-[_artificial sampling
-protocol_](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation).
+[_artificial sampling protocol_](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation).
 
 The following is an example of model selection for quantification:
 
@@ -104,8 +106,8 @@ MAE=0.20342
 
 The parameter _val_split_ can alternatively be used to indicate
 a validation set (i.e., an instance of _LabelledCollection_) instead
-of a proportion. This could be useful if one wants to be sure that
-the very same data split is used across different model selection
+of a proportion. This could be useful if one wants to have control
+on the specific data split to be used across different model selection
 experiments.
 
 ## Targeting a Classification-oriented loss
@@ -122,34 +124,12 @@ classifier learner as a GridSearchCV from scikit-learn.
 The following code illustrates how to do that: 
 
 ```python
-import quapy as qp
-from quapy.method.aggregative import PCC
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GridSearchCV
-import numpy as np
-
-np.random.seed(0)
-qp.environ['SAMPLE_SIZE'] = 500
-
-dataset = qp.datasets.fetch_reviews('hp', tfidf=True, min_df=5, pickle=True)
-
 learner = GridSearchCV(
     LogisticRegression(),
     param_grid={'C': np.logspace(-4, 5, 10), 'class_weight': ['balanced', None]},
     cv=5)
 model = PCC(learner).fit(dataset.training)
 print(f'model selection ended: best hyper-parameters={model.learner.best_params_}')
-
-# evaluation
-results = qp.evaluation.artificial_sampling_eval(
-    model,
-    dataset.test,
-    sample_size=qp.environ['SAMPLE_SIZE'],
-    n_prevpoints=101,
-    n_repetitions=10,
-    error_metric='mae'
-)
-print(f'MAE={results:.5f}')
 ```
 
 In this example, the system outputs:
@@ -165,15 +145,15 @@ for quantification and, indeed, the hyper-parameters found optimal
 largely differ between the two selection modalities. The 
 hyper-parameters C=10000 and class_weight=None have been found 
 to work well for the specific training prevalence of the HP dataset,
-but these hyper-parameters have been shown to be suboptimal when the
-class prevalences of the test set might differ (as is indeed tested
-in scnearios of quantification).
+but these hyper-parameters turned out to be suboptimal when the
+class prevalences of the test set differs (as is indeed tested
+in scenarios of quantification).
 
 This is, however, not always the case, and one could, in practice, 
 find examples
 in which optimizing for classification ends up resulting in a better
-quantifier than when optimizing for quantification. Although 
-this is, theoretically, unlikely to happen.
+quantifier than when optimizing for quantification. 
+Nonetheless, this is theoretically unlikely to happen.
 
 
 
