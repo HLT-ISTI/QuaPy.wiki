@@ -49,7 +49,7 @@ that is implemented in QuaPy.
 The following code shows how to perform one simple experiment
 in which the 4 _CC-variants_, all equipped with a linear SVM, are 
 applied to one binary dataset of reviews about _Kindle_ devices and
-tested across the entire spectrum of class priors (taking 21 split 
+tested across the entire spectrum of class priors (taking 21 splits 
 of the interval [0,1], i.e., using prevalence steps of 0.05, and
 generating 100 random samples at each prevalence).
 
