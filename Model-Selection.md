@@ -39,7 +39,7 @@ hyper-parameter combinations that evaluates each
 combination of hyper-parameters 
 by means of a given quantification-oriented
 error metric (e.g., any of the error functions implemented
-in _qp.error_) and according to the  
+in _qp.error_) and according to the 
 [_artificial sampling protocol_](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation).
 
 The following is an example of model selection for quantification:

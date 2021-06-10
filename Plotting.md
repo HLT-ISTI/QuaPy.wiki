@@ -49,7 +49,7 @@ that is implemented in QuaPy.
 The following code shows how to perform one simple experiment
 in which the 4 _CC-variants_, all equipped with a linear SVM, are 
 applied to one binary dataset of reviews about _Kindle_ devices and
-tested across the entire spectrum of class priors (taking 21 split 
+tested across the entire spectrum of class priors (taking 21 splits 
 of the interval [0,1], i.e., using prevalence steps of 0.05, and
 generating 100 random samples at each prevalence).
 
@@ -194,7 +194,7 @@ at 50% behaves as an unbiased estimator of the positive class
 prevalence.
 
 The function _qp.plot.binary_bias_bins_ allows the user to 
-generate box plots broken down by the true test prevalence. 
+generate box plots broken down by bins of true test prevalence. 
 To this aim, an argument _nbins_ is passed which indicates
 how many isometric subintervals to take. For example 
 the following plot is produced for _nbins=3_:
@@ -230,7 +230,7 @@ irrespectively of the number of classes.
 The following shows how to generate the plot for the 4 CC variants, 
 using 10 bins for the drift
 and _absolute error_ as the measure of the error (the
-drift is always computed in terms of _absolute error_ since
+drift in the x-axis is always computed in terms of _absolute error_ since
 other errors are harder to interpret):
 
 ```python
@@ -239,6 +239,12 @@ qp.plot.error_by_drift(method_names, true_prevs, estim_prevs, tr_prevs,
 ```
 
 ![diag plot on IMDb](./wiki_examples/selected_plots/err_drift.png)
+
+Note that all methods work reasonably well in cases of low prevalence
+drift (i.e., any CC-variant is a good quantifier whenever the IID
+assumption is approximately preserved). The higher the drift, the worse
+those quantifiers tend to perform, although it is clear that PACC
+yields the lowest error for the most difficult cases.
 
 Remember that any plot can be generated _across many datasets_, and 
 that this would probably result in a more solid comparison. 
