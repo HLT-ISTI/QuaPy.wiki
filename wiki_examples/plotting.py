@@ -8,10 +8,10 @@ qp.environ['SAMPLE_SIZE'] = 500
 def gen_data():
 
     def base_classifier():
-        return LinearSVC()
+        return LinearSVC(class_weight='balanced')
 
     def models():
-        yield CC(base_classifier())
+        yield 'CC', CC(base_classifier())
         #yield 'ACC', ACC(base_classifier())
         #yield PCC(base_classifier())
         #yield 'PACC', PACC(base_classifier())
@@ -41,7 +41,7 @@ def gen_data():
 #method_names, true_prevs, estim_prevs, tr_prevs = qp.util.pickled_resource('./plots/plot_data_across.pkl', gen_data)
 method_names, true_prevs, estim_prevs, tr_prevs = gen_data()
 
-#qp.plot.binary_diagonal(method_names, true_prevs, estim_prevs, train_prev=tr_prevs[0], savepath='./plots/bin_diag.png')
+qp.plot.binary_diagonal(method_names, true_prevs, estim_prevs, train_prev=tr_prevs[0], savepath='./plots/CCbias.png')
 #qp.plot.error_by_drift(method_names, true_prevs, estim_prevs, tr_prevs, n_bins=10, savepath='./plots/err_drift.png')
 #qp.plot.binary_bias_global(method_names, true_prevs, estim_prevs, savepath='./plots/bin_bias.png')
-qp.plot.binary_bias_bins(method_names, true_prevs, estim_prevs, nbins=3, savepath='./plots/bin_bias_bin.png')
+#qp.plot.binary_bias_bins(method_names, true_prevs, estim_prevs, nbins=3, savepath='./plots/bin_bias_bin.png')

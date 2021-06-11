@@ -1,3 +1,5 @@
+from sklearn.calibration import CalibratedClassifierCV
+
 import quapy as qp
 import quapy.functional as F
 from sklearn.linear_model import LogisticRegression
@@ -29,6 +31,10 @@ def newLR():
     return LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1)
 
 
+def calibratedLR():
+    return CalibratedClassifierCV(LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1))
+
+
 __C_range = np.logspace(-4, 5, 10)
 lr_params = {'C': __C_range, 'class_weight': [None, 'balanced']}
 svmperf_params = {'C': __C_range}
@@ -36,16 +42,18 @@ svmperf_params = {'C': __C_range}
 
 def quantification_models():
     yield 'cc', CC(newLR()), lr_params
-    yield 'acc', ACC(newLR()), lr_params
-    yield 'pcc', PCC(newLR()), lr_params
-    yield 'pacc', PACC(newLR()), lr_params
-    yield 'sld', EMQ(newLR()), lr_params
-    yield 'svmq', SVMQ(), svmperf_params
-    yield 'svmkld', SVMKLD(), svmperf_params
-    yield 'svmnkld', SVMNKLD(), svmperf_params
-    yield 'svmmae', SVMAE(), svmperf_params
-    yield 'svmmrae', SVMRAE(), svmperf_params
-    yield 'hdy', HDy(newLR()), lr_params
+    # yield 'acc', ACC(newLR()), lr_params
+    # yield 'pcc', PCC(newLR()), lr_params
+    # yield 'pacc', PACC(newLR()), lr_params
+    # yield 'paccc', PACC(calibratedLR()), lr_params
+    # yield 'sld', EMQ(newLR()), lr_params
+    # yield 'sldc', EMQ(calibratedLR()), lr_params
+    # yield 'svmq', SVMQ(), svmperf_params
+    # yield 'svmkld', SVMKLD(), svmperf_params
+    # yield 'svmnkld', SVMNKLD(), svmperf_params
+    # yield 'svmmae', SVMAE(), svmperf_params
+    # yield 'svmmrae', SVMRAE(), svmperf_params
+    # yield 'hdy', HDy(newLR()), lr_params
 
 
 def quantification_cuda_models():
@@ -68,7 +76,7 @@ def quantification_ensembles():
         'param_grid': lr_params,
         'param_mod_sel': param_mod_sel,
         'val_split': 0.4,
-        'min_pos': 10
+        'min_pos': 5
     }
 
     # hyperparameters will be evaluated within each quantifier of the ensemble, and so the typical model selection
@@ -104,6 +112,7 @@ def save_results(dataset_name, model_name, run, optim_loss, *results):
 
 def run(experiment):
     optim_loss, dataset_name, (model_name, model, hyperparams) = experiment
+    if dataset_name in ['acute.a', 'acute.b', 'iris.1']: return
 
     collection = qp.datasets.fetch_UCILabelledCollection(dataset_name)
     for run, data in enumerate(qp.data.Dataset.kFCV(collection, nfolds=N_FOLDS, nrepeats=N_REPEATS)):
@@ -129,6 +138,7 @@ def run(experiment):
             model = model_selection.best_model()
             best_params = model_selection.best_params_
         else:
+            model.fit(data.training)
             best_params = {}
 
         # model evaluation
@@ -167,14 +177,14 @@ if __name__ == '__main__':
     optim_losses = ['mae', 'mrae']
     datasets = qp.datasets.UCI_DATASETS
 
-    models = quantification_models()
-    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
+    # models = quantification_models()
+    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
 
     # models = quantification_cuda_models()
     # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=CUDA_N_JOBS)
 
-    # models = quantification_ensembles()
-    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
+    models = quantification_ensembles()
+    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
     # Parallel(n_jobs=1)(
     #     delayed(run)(experiment) for experiment in itertools.product(optim_losses, datasets, models)
     # )

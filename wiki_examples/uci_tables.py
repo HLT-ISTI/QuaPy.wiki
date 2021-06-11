@@ -41,87 +41,45 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     datasets = qp.datasets.UCI_DATASETS
+    datasets.remove('acute.a')
+    datasets.remove('acute.b')
+    datasets.remove('iris.1')
     evaluation_measures = [qp.error.ae] #, qp.error.rae]
 
     for i, eval_func in enumerate(evaluation_measures):
         eval_name = eval_func.__name__
-        methods = ['cc', 'acc', 'pcc', 'pacc', 'sld', 'svmq', 'svmkld', 'svmnkld', 'svmm' + eval_name, 'hdy']#, 'quanet',
+        METHODS = ['cc', 'acc', 'pcc', 'pacc', 'paccc', 'sld', 'sldc', 'svmq', 'svmkld', 'svmnkld', 'svmm' + eval_name, 'hdy']#, 'quanet',
                        #, f'epaccm{eval_name}ptr', f'epaccm{eval_name}m{eval_name}']
 
         # Tables evaluation scores for the evaluation measure
         # ----------------------------------------------------
         # fill data table
-        table = Table(benchmarks=datasets, methods=methods)
+        table = Table(benchmarks=datasets, methods=METHODS)
         for dataset in datasets:
-            for method in methods:
+            for method in METHODS:
                 for run in range(N_FOLDS*N_REPEATS):
                     table.add(dataset, method, experiment_errors(args.results, dataset, method, run, eval_name))
 
         # write the latex table
-        nmethods = len(methods)
+        nmethods = len(METHODS)
         tabular = """
                 \\resizebox{\\textwidth}{!}{%
                         \\begin{tabular}{|c||""" + ('c|' * nmethods) + '|' + """} \hline
                           & \multicolumn{""" + str(nmethods) + """}{c||}{Quantification methods} \\\\ \hline
                   """
         rowreplace={dataset: nicename(dataset) for dataset in datasets}
-        colreplace={method: nicename(method, eval_name, side=True) for method in methods}
+        colreplace={method: nicename(method, eval_name, side=True) for method in METHODS}
 
         tabular += table.latexTabular(benchmark_replace=rowreplace, method_replace=colreplace)
+        tabular += 'Rank Average & ' + table.getRankTable().latexAverage()
         tabular += """
             \end{tabular}%
             }
         """
 
+        rank_ave = table.getRankTable().latexAverage()
+        print(rank_ave)
+
         save_table(f'{tables_path}/tab_results_{eval_name}.tex', tabular)
-
-        # Tables ranks for the evaluation metric
-        # ----------------------------------------------------
-
-        # fill the data table
-        ranktable = Table(benchmarks=datasets, methods=methods, missing='--')
-        for dataset in datasets:
-            for method in methods:
-                ranktable.add(dataset, method, values=table.get(dataset, method, 'rank'))
-
-        # write the latex table
-        tabular = """
-        \\resizebox{\\textwidth}{!}{%
-        \\begin{tabular}{|c||""" + ('c|' * nmethods) + """} \hline
-              & \multicolumn{""" + str(nmethods) + """}{c|}{Quantification Methods}  \\\\ \hline
-        """
-        for method in methods:
-            tabular += ' & ' + nicename(method, eval_name, side=True)
-        tabular += "\\\\\hline\n"
-
-        for dataset in datasets:
-            tabular += nicename(dataset) + ' '
-            for method in methods:
-                newrank = ranktable.get(dataset, method)
-                if newrank != '--':
-                    newrank = f'{int(newrank)}'
-                color = ranktable.get_color(dataset, method)
-                if color == '--':
-                    color = ''
-                tabular += ' & ' + f'{newrank}' + color
-            tabular += '\\\\\hline\n'
-        tabular += '\hline\n'
-
-        tabular += 'Average '
-        for method in methods:
-            newrank = ranktable.get_average(method)
-            if newrank != '--':
-                newrank = f'{newrank:.1f}'
-            color = ranktable.get_average(method, 'color')
-            if color == '--':
-                color = ''
-            tabular += ' & ' + f'{newrank}' + color
-        tabular += '\\\\\hline\n'
-        tabular += """
-        \end{tabular}%
-        }
-        """
-
-        save_table(f'{tables_path}/tab_rank_{eval_name}.new.tex', tabular)
 
     print("[Done]")
