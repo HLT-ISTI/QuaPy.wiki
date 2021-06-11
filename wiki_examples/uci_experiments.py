@@ -7,7 +7,7 @@ from classification.methods import PCALR
 from method.meta import QuaNet
 from method.non_aggregative import MaximumLikelihoodPrevalenceEstimation
 from quapy.method.aggregative import CC, ACC, PCC, PACC, EMQ, OneVsAll, SVMQ, SVMKLD, SVMNKLD, SVMAE, SVMRAE, HDy
-from quapy.method.meta import EPACC
+from quapy.method.meta import EPACC, EHDy
 import numpy as np
 import os
 import pickle
@@ -82,9 +82,13 @@ def quantification_ensembles():
     # hyperparameters will be evaluated within each quantifier of the ensemble, and so the typical model selection
     # will be skipped (by setting hyperparameters to None)
     hyper_none = None
-    yield 'epaccmaeave', EPACC(newLR(), optim='mae', policy='ave', **common), hyper_none
-    yield 'epaccmaeptr', EPACC(newLR(), optim='mae', policy='ptr', **common), hyper_none
-    yield 'epaccmaemae', EPACC(newLR(), optim='mae', policy='mae', **common), hyper_none
+    # yield 'epaccmaeave', EPACC(newLR(), optim='mae', policy='ave', **common), hyper_none
+    # yield 'epaccmaeptr', EPACC(newLR(), optim='mae', policy='ptr', **common), hyper_none
+    # yield 'epaccmaemae', EPACC(newLR(), optim='mae', policy='mae', **common), hyper_none
+    yield 'ehdymaeds',  EHDy(newLR(), optim='mae', policy='ds', **common), hyper_none
+    # yield 'ehdymaeptr', EHDy(newLR(), optim='mae', policy='ptr', **common), hyper_none
+    # yield 'ehdymaemae', EHDy(newLR(), optim='mae', policy='mae', **common), hyper_none
+    # yield 'ehdymaeave', EHDy(newLR(), optim='mae', policy='ave', **common), hyper_none
 
 
 def evaluate_experiment(true_prevalences, estim_prevalences):
