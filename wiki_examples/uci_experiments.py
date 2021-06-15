@@ -35,7 +35,8 @@ def calibratedLR():
     return CalibratedClassifierCV(LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1))
 
 
-__C_range = np.logspace(-4, 5, 10)
+# __C_range = np.logspace(-4, 5, 10)
+__C_range = np.logspace(-4, 4, 9)
 lr_params = {'C': __C_range, 'class_weight': [None, 'balanced']}
 svmperf_params = {'C': __C_range}
 
@@ -44,6 +45,7 @@ def quantification_models():
     # yield 'cc', CC(newLR()), lr_params
     # yield 'acc', ACC(newLR()), lr_params
     # yield 'pcc', PCC(newLR()), lr_params
+    # yield 'pccc', PCC(calibratedLR()), lr_params
     # yield 'pacc', PACC(newLR()), lr_params
     # yield 'paccc', PACC(calibratedLR()), lr_params
     # yield 'sld', EMQ(newLR()), lr_params
@@ -51,7 +53,7 @@ def quantification_models():
     # yield 'svmq', SVMQ(), svmperf_params
     # yield 'svmkld', SVMKLD(), svmperf_params
     # yield 'svmnkld', SVMNKLD(), svmperf_params
-    yield 'svmmae', SVMAE(), None
+    yield 'svmmae', SVMAE(), svmperf_params
     # yield 'svmmrae', SVMRAE(), svmperf_params
     # yield 'hdy', HDy(newLR()), lr_params
 
