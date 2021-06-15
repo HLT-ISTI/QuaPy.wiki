@@ -7,7 +7,8 @@ import argparse
 from uci_common import nicename
 from uci_experiments import result_path
 from tabular import Table
-from uci_common import SAMPLE_SIZE, N_FOLDS, N_REPEATS
+from uci_common import *
+import itertools
 
 tables_path = './tables_uci'
 MAXTONE = 50  # sets the intensity of the maximum color reached by the worst (red) and best (green) results
@@ -44,21 +45,17 @@ if __name__ == '__main__':
     datasets.remove('acute.a')
     datasets.remove('acute.b')
     datasets.remove('iris.1')
-    evaluation_measures = [qp.error.ae] #, qp.error.rae]
+    evaluation_measures = [qp.error.ae]
 
     for i, eval_func in enumerate(evaluation_measures):
         eval_name = eval_func.__name__
-        METHODS = ['cc', 'acc', 'pcc', 'pacc', 'paccc', 'sld', 'sldc', 'svmq', 'svmkld', 'svmnkld', 'svmm' + eval_name, 'hdy']#, 'quanet',
-                       #, f'epaccm{eval_name}ptr', f'epaccm{eval_name}m{eval_name}']
 
         # Tables evaluation scores for the evaluation measure
         # ----------------------------------------------------
         # fill data table
         table = Table(benchmarks=datasets, methods=METHODS)
-        for dataset in datasets:
-            for method in METHODS:
-                for run in range(N_FOLDS*N_REPEATS):
-                    table.add(dataset, method, experiment_errors(args.results, dataset, method, run, eval_name))
+        for dataset, method, run in itertools.product(datasets, METHODS, range(N_FOLDS*N_REPEATS)):
+            table.add(dataset, method, experiment_errors(args.results, dataset, method, run, eval_name))
 
         # write the latex table
         nmethods = len(METHODS)
@@ -76,9 +73,6 @@ if __name__ == '__main__':
             \end{tabular}%
             }
         """
-
-        rank_ave = table.getRankTable().latexAverage()
-        print(rank_ave)
 
         save_table(f'{tables_path}/tab_results_{eval_name}.tex', tabular)
 

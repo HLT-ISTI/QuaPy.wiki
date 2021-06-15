@@ -35,15 +35,17 @@ def calibratedLR():
     return CalibratedClassifierCV(LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1))
 
 
-__C_range = np.logspace(-4, 5, 10)
+# __C_range = np.logspace(-4, 5, 10)
+__C_range = np.logspace(-4, 4, 9)
 lr_params = {'C': __C_range, 'class_weight': [None, 'balanced']}
 svmperf_params = {'C': __C_range}
 
 
 def quantification_models():
-    yield 'cc', CC(newLR()), lr_params
+    # yield 'cc', CC(newLR()), lr_params
     # yield 'acc', ACC(newLR()), lr_params
     # yield 'pcc', PCC(newLR()), lr_params
+    # yield 'pccc', PCC(calibratedLR()), lr_params
     # yield 'pacc', PACC(newLR()), lr_params
     # yield 'paccc', PACC(calibratedLR()), lr_params
     # yield 'sld', EMQ(newLR()), lr_params
@@ -51,7 +53,7 @@ def quantification_models():
     # yield 'svmq', SVMQ(), svmperf_params
     # yield 'svmkld', SVMKLD(), svmperf_params
     # yield 'svmnkld', SVMNKLD(), svmperf_params
-    # yield 'svmmae', SVMAE(), svmperf_params
+    yield 'svmmae', SVMAE(), svmperf_params
     # yield 'svmmrae', SVMRAE(), svmperf_params
     # yield 'hdy', HDy(newLR()), lr_params
 
@@ -179,18 +181,15 @@ if __name__ == '__main__':
     qp.environ['SVMPERF_HOME'] = args.svmperfpath
 
     optim_losses = ['mae', 'mrae']
-    datasets = qp.datasets.UCI_DATASETS
+    datasets = qp.datasets.UCI_DATASETS[::-1]
 
-    # models = quantification_models()
-    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
+    models = quantification_models()
+    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
 
     # models = quantification_cuda_models()
     # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=CUDA_N_JOBS)
 
-    models = quantification_ensembles()
-    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
-    # Parallel(n_jobs=1)(
-    #     delayed(run)(experiment) for experiment in itertools.product(optim_losses, datasets, models)
-    # )
+    # models = quantification_ensembles()
+    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
 
     shutil.rmtree(args.checkpointdir, ignore_errors=True)
