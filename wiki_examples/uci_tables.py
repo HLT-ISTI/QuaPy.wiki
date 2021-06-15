@@ -35,7 +35,7 @@ def experiment_errors(path, dataset, method, run, loss):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Generate tables for Tweeter Sentiment Quantification')
+    parser = argparse.ArgumentParser(description='Generate tables for UCI ML repository experiments')
     parser.add_argument('results', metavar='RESULT_PATH', type=str,
                         help='path to the directory where to store the results')
     args = parser.parse_args()
@@ -44,7 +44,7 @@ if __name__ == '__main__':
     datasets.remove('acute.a')
     datasets.remove('acute.b')
     datasets.remove('iris.1')
-    evaluation_measures = [qp.error.ae] #, qp.error.rae]
+    evaluation_measures = [qp.error.ae] 
 
     for i, eval_func in enumerate(evaluation_measures):
         eval_name = eval_func.__name__
