@@ -40,16 +40,16 @@ svmperf_params = {'C': __C_range}
 
 
 def quantification_models():
-    # yield 'cc', CC(newLR()), lr_params
-    # yield 'acc', ACC(newLR()), lr_params
-    # yield 'pcc', PCC(newLR()), lr_params
-    # yield 'pacc', PACC(newLR()), lr_params
+    yield 'cc', CC(newLR()), lr_params
+    yield 'acc', ACC(newLR()), lr_params
+    yield 'pcc', PCC(newLR()), lr_params
+    yield 'pacc', PACC(newLR()), lr_params
     yield 'MAX', MAX(newLR()), lr_params
     yield 'MS', MS(newLR()), lr_params
     yield 'MS2', MS2(newLR()), lr_params
-    # yield 'sldc', EMQ(calibratedLR()), lr_params
+    yield 'sldc', EMQ(calibratedLR()), lr_params
     # yield 'svmmae', SVMAE(), svmperf_params
-    # yield 'hdy', HDy(newLR()), lr_params
+    yield 'hdy', HDy(newLR()), lr_params
 
 
 def quantification_cuda_models():
@@ -68,6 +68,8 @@ def quantification_ensembles():
         'verbose': False
     }
     common = {
+        'size': 30,
+        'red_size': 15,
         'max_sample_size': None,  # same as training set
         'n_jobs': ENSEMBLE_N_JOBS,
         'param_grid': lr_params,
@@ -176,7 +178,7 @@ if __name__ == '__main__':
     qp.environ['SVMPERF_HOME'] = args.svmperfpath
 
     optim_losses = ['mae']
-    datasets = qp.datasets.UCI_DATASETS
+    datasets = qp.datasets.UCI_DATASETS[::-1]
 
     models = quantification_models()
     qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
