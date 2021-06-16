@@ -21,7 +21,7 @@ from uci_common import SAMPLE_SIZE, N_FOLDS, N_REPEATS
 
 N_JOBS = -2  #multiprocessing.cpu_count()
 CUDA_N_JOBS = 2
-ENSEMBLE_N_JOBS = -2
+ENSEMBLE_N_JOBS = -1
 
 qp.environ['SAMPLE_SIZE'] = SAMPLE_SIZE
 
@@ -121,7 +121,7 @@ def run(experiment):
     for run, data in enumerate(qp.data.Dataset.kFCV(collection, nfolds=N_FOLDS, nrepeats=N_REPEATS)):
         if is_already_computed(dataset_name, model_name, run=run, optim_loss=optim_loss):
             print(f'result for dataset={dataset_name} model={model_name} loss={optim_loss} already computed.')
-            return
+            continue
 
         print(f'running dataset={dataset_name} model={model_name} loss={optim_loss}')
         # model selection (hyperparameter optimization for a quantification-oriented loss)
@@ -178,15 +178,15 @@ if __name__ == '__main__':
     qp.environ['SVMPERF_HOME'] = args.svmperfpath
 
     optim_losses = ['mae']
-    datasets = qp.datasets.UCI_DATASETS[::-1]
+    datasets = qp.datasets.UCI_DATASETS[18::]
 
-    models = quantification_models()
-    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
+    # models = quantification_models()
+    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
 
     # models = quantification_cuda_models()
     # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=CUDA_N_JOBS)
 
-    # models = quantification_ensembles()
-    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
+    models = quantification_ensembles()
+    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
 
     shutil.rmtree(args.checkpointdir, ignore_errors=True)
