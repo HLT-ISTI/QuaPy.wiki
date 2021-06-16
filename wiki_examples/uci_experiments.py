@@ -35,27 +35,24 @@ def calibratedLR():
     return CalibratedClassifierCV(LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1))
 
 
-# __C_range = np.logspace(-4, 5, 10)
-__C_range = np.logspace(-4, 4, 9)
+__C_range = np.logspace(-3, 3, 7)
 lr_params = {'C': __C_range, 'class_weight': [None, 'balanced']}
 svmperf_params = {'C': __C_range}
 
 
 def quantification_models():
-    # yield 'cc', CC(newLR()), lr_params
-    # yield 'acc', ACC(newLR()), lr_params
-    # yield 'pcc', PCC(newLR()), lr_params
-    # yield 'pccc', PCC(calibratedLR()), lr_params
-    # yield 'pacc', PACC(newLR()), lr_params
-    # yield 'paccc', PACC(calibratedLR()), lr_params
+    yield 'cc', CC(newLR()), lr_params
+    yield 'acc', ACC(newLR()), lr_params
+    yield 'pcc', PCC(newLR()), lr_params
+    yield 'pacc', PACC(newLR()), lr_params
     # yield 'sld', EMQ(newLR()), lr_params
-    # yield 'sldc', EMQ(calibratedLR()), lr_params
+    yield 'sldc', EMQ(calibratedLR()), lr_params
     # yield 'svmq', SVMQ(), svmperf_params
     # yield 'svmkld', SVMKLD(), svmperf_params
     # yield 'svmnkld', SVMNKLD(), svmperf_params
-    yield 'svmmae', SVMAE(), svmperf_params
+    # yield 'svmmae', SVMAE(), svmperf_params
     # yield 'svmmrae', SVMRAE(), svmperf_params
-    # yield 'hdy', HDy(newLR()), lr_params
+    yield 'hdy', HDy(newLR()), lr_params
 
 
 def quantification_cuda_models():
@@ -134,9 +131,9 @@ def run(experiment):
                 param_grid=hyperparams,
                 sample_size=SAMPLE_SIZE,
                 n_prevpoints=21,
-                n_repetitions=5,
+                n_repetitions=25,
                 error=optim_loss,
-                refit=False,
+                refit=True,
                 timeout=60 * 60,
                 verbose=True
             )
@@ -148,12 +145,12 @@ def run(experiment):
             best_params = {}
 
         # model evaluation
-        true_prevalences, estim_prevalences = qp.evaluation.artificial_sampling_prediction(
+        true_prevalences, estim_prevalences = qp.evaluation.artificial_prevalence_prediction(
             model,
             test=data.test,
             sample_size=SAMPLE_SIZE,
             n_prevpoints=21,
-            n_repetitions=25,
+            n_repetitions=100,
             n_jobs=-1 if isinstance(model, qp.method.meta.Ensemble) else 1
         )
         test_true_prevalence = data.test.prevalence()
