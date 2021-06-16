@@ -6,7 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from classification.methods import PCALR
 from method.meta import QuaNet
 from method.non_aggregative import MaximumLikelihoodPrevalenceEstimation
-from quapy.method.aggregative import CC, ACC, PCC, PACC, EMQ, OneVsAll, SVMQ, SVMKLD, SVMNKLD, SVMAE, SVMRAE, HDy
+from quapy.method.aggregative import CC, ACC, PCC, PACC, MAX, MS, MS2, EMQ, SVMAE, HDy
 from quapy.method.meta import EPACC, EHDy
 import numpy as np
 import os
@@ -26,7 +26,6 @@ ENSEMBLE_N_JOBS = -2
 qp.environ['SAMPLE_SIZE'] = SAMPLE_SIZE
 
 
-
 def newLR():
     return LogisticRegression(max_iter=1000, solver='lbfgs', n_jobs=-1)
 
@@ -41,18 +40,16 @@ svmperf_params = {'C': __C_range}
 
 
 def quantification_models():
-    yield 'cc', CC(newLR()), lr_params
-    yield 'acc', ACC(newLR()), lr_params
-    yield 'pcc', PCC(newLR()), lr_params
-    yield 'pacc', PACC(newLR()), lr_params
-    # yield 'sld', EMQ(newLR()), lr_params
-    yield 'sldc', EMQ(calibratedLR()), lr_params
-    # yield 'svmq', SVMQ(), svmperf_params
-    # yield 'svmkld', SVMKLD(), svmperf_params
-    # yield 'svmnkld', SVMNKLD(), svmperf_params
+    # yield 'cc', CC(newLR()), lr_params
+    # yield 'acc', ACC(newLR()), lr_params
+    # yield 'pcc', PCC(newLR()), lr_params
+    # yield 'pacc', PACC(newLR()), lr_params
+    yield 'MAX', MAX(newLR()), lr_params
+    yield 'MS', MS(newLR()), lr_params
+    yield 'MS2', MS2(newLR()), lr_params
+    # yield 'sldc', EMQ(calibratedLR()), lr_params
     # yield 'svmmae', SVMAE(), svmperf_params
-    # yield 'svmmrae', SVMRAE(), svmperf_params
-    yield 'hdy', HDy(newLR()), lr_params
+    # yield 'hdy', HDy(newLR()), lr_params
 
 
 def quantification_cuda_models():
@@ -67,6 +64,7 @@ def quantification_ensembles():
         'sample_size': SAMPLE_SIZE,
         'n_prevpoints': 21,
         'n_repetitions': 5,
+        'refit': True,
         'verbose': False
     }
     common = {
