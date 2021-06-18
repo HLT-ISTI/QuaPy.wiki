@@ -1,25 +1,21 @@
 from sklearn.calibration import CalibratedClassifierCV
 
 import quapy as qp
-import quapy.functional as F
 from sklearn.linear_model import LogisticRegression
 from classification.methods import PCALR
 from method.meta import QuaNet
-from method.non_aggregative import MaximumLikelihoodPrevalenceEstimation
 from quapy.method.aggregative import CC, ACC, PCC, PACC, MAX, MS, MS2, EMQ, SVMAE, HDy
-from quapy.method.meta import EPACC, EHDy
+from quapy.method.meta import EHDy
 import numpy as np
 import os
 import pickle
 import itertools
-from joblib import Parallel, delayed
-import multiprocessing
 import argparse
 import torch
 import shutil
 from uci_common import SAMPLE_SIZE, N_FOLDS, N_REPEATS
 
-N_JOBS = -2  #multiprocessing.cpu_count()
+N_JOBS = -2
 CUDA_N_JOBS = 2
 ENSEMBLE_N_JOBS = -2
 
@@ -48,7 +44,7 @@ def quantification_models():
     yield 'MS', MS(newLR()), lr_params
     yield 'MS2', MS2(newLR()), lr_params
     yield 'sldc', EMQ(calibratedLR()), lr_params
-    # yield 'svmmae', SVMAE(), svmperf_params
+    yield 'svmmae', SVMAE(), svmperf_params
     yield 'hdy', HDy(newLR()), lr_params
 
 
@@ -81,13 +77,7 @@ def quantification_ensembles():
     # hyperparameters will be evaluated within each quantifier of the ensemble, and so the typical model selection
     # will be skipped (by setting hyperparameters to None)
     hyper_none = None
-    # yield 'epaccmaeave', EPACC(newLR(), optim='mae', policy='ave', **common), hyper_none
-    # yield 'epaccmaeptr', EPACC(newLR(), optim='mae', policy='ptr', **common), hyper_none
-    # yield 'epaccmaemae', EPACC(newLR(), optim='mae', policy='mae', **common), hyper_none
     yield 'ehdymaeds',  EHDy(newLR(), optim='mae', policy='ds', **common), hyper_none
-    # yield 'ehdymaeptr', EHDy(newLR(), optim='mae', policy='ptr', **common), hyper_none
-    # yield 'ehdymaemae', EHDy(newLR(), optim='mae', policy='mae', **common), hyper_none
-    # yield 'ehdymaeave', EHDy(newLR(), optim='mae', policy='ave', **common), hyper_none
 
 
 def evaluate_experiment(true_prevalences, estim_prevalences):
@@ -121,7 +111,7 @@ def run(experiment):
     for run, data in enumerate(qp.data.Dataset.kFCV(collection, nfolds=N_FOLDS, nrepeats=N_REPEATS)):
         if is_already_computed(dataset_name, model_name, run=run, optim_loss=optim_loss):
             print(f'result for dataset={dataset_name} model={model_name} loss={optim_loss} already computed.')
-            return
+            continue
 
         print(f'running dataset={dataset_name} model={model_name} loss={optim_loss}')
         # model selection (hyperparameter optimization for a quantification-oriented loss)
@@ -178,15 +168,15 @@ if __name__ == '__main__':
     qp.environ['SVMPERF_HOME'] = args.svmperfpath
 
     optim_losses = ['mae']
-    datasets = qp.datasets.UCI_DATASETS[::-1]
+    datasets = qp.datasets.UCI_DATASETS[10:]
 
     models = quantification_models()
     qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)
 
-    # models = quantification_cuda_models()
-    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=CUDA_N_JOBS)
+    models = quantification_cuda_models()
+    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=CUDA_N_JOBS)
 
-    # models = quantification_ensembles()
-    # qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
+    models = quantification_ensembles()
+    qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=1)
 
     shutil.rmtree(args.checkpointdir, ignore_errors=True)
