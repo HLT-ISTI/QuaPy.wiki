@@ -375,7 +375,7 @@ wiki if you want to optimize the hyperparameters of ensemble for classification 
 
 ### The QuaNet neural network
 
-QuaPy offers an implementation of QuaNet, a deep lening model presented in:
+QuaPy offers an implementation of QuaNet, a deep learning model presented in:
 
 _Esuli, A., Moreo, A., & Sebastiani, F. (2018, October). 
 A recurrent neural network for sentiment quantification. 
@@ -385,8 +385,8 @@ Information and Knowledge Management (pp. 1775-1778)._
 This model requires _torch_ to be installed. 
 QuaNet also requires a classifier that can provide embedded representations
 of the inputs. 
-The following is an example of use in which we use a CNN as a probabilist classifier and
-use the last layer representation as the document embedding:
+In the original paper, QuaNet was tested using an LSTM as the base classifier.
+In the following example, we show an instantiation of QuaNet that instead uses CNN as a probabilist classifier, taking its last layer representation as the document embedding:
 
 ```python
 import quapy as qp
