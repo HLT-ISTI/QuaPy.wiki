@@ -391,7 +391,7 @@ use the last layer representation as the document embedding:
 ```python
 import quapy as qp
 from quapy.method.meta import QuaNet
-from classification.neural import NeuralClassifierTrainer, CNNnet
+from quapy.classification.neural import NeuralClassifierTrainer, CNNnet
 
 # use samples of 100 elements
 qp.environ['SAMPLE_SIZE'] = 100
