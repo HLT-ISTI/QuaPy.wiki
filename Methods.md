@@ -386,7 +386,7 @@ This model requires _torch_ to be installed.
 QuaNet also requires a classifier that can provide embedded representations
 of the inputs. 
 In the original paper, QuaNet was tested using an LSTM as the base classifier.
-In the following example, we show an instantiation of QuaNet that instead uses CNN as a probabilist classifier, taking its last layer representation as the document embedding:
+In the following example, we show an instantiation of QuaNet that instead uses CNN as a probabilistic classifier, taking its last layer representation as the document embedding:
 
 ```python
 import quapy as qp
