@@ -17,7 +17,7 @@ prev = [0.4, 0.1, 0.5]
 sample = data.sampling(sample_size, *prev)
 
 print('instances:', sample.instances)
-print('labels:', sample.labels)
+print('labels:', sample.classes)
 print('prevalence:', F.strprev(sample.prevalence(), prec=2))
 
 methods = []

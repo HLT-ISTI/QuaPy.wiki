@@ -87,6 +87,7 @@ from sklearn.svm import LinearSVC
 # estim_prevalence = model.quantify(dataset.test.instances)
 
 import quapy as qp
+from classification.methods import LowRankLogisticRegression
 
 from quapy.method.aggregative import ACC
 from quapy.method.meta import Ensemble, EACC
@@ -117,13 +118,17 @@ from quapy.method.meta import QuaNet
 from classification.neural import NeuralClassifierTrainer, CNNnet
 
 qp.environ['SAMPLE_SIZE'] = 100
-dataset = qp.datasets.fetch_reviews('kindle', pickle=True)
+# dataset = qp.datasets.fetch_reviews('kindle', pickle=True)
+dataset = qp.datasets.fetch_UCIDataset('yeast')
 
 # convert words to numerical indexes
-qp.data.preprocessing.index(dataset, min_df=5, inplace=True)
+# qp.data.preprocessing.index(dataset, min_df=5, inplace=True)
 
-cnn = CNNnet(dataset.vocabulary_size, dataset.n_classes)
-learner = NeuralClassifierTrainer(cnn, device='cuda')
+# cnn = CNNnet(dataset.vocabulary_size, dataset.n_classes)
+# learner = NeuralClassifierTrainer(cnn, device='cuda')
+learner = LowRankLogisticRegression()
 model = QuaNet(learner, qp.environ['SAMPLE_SIZE'], device='cuda')
 model.fit(dataset.training)
 estim_prevalence = model.quantify(dataset.test.instances)
+err = qp.error.mae(dataset.test.prevalence(), estim_prevalence)
+print(f'MAE = {err:.3f}')

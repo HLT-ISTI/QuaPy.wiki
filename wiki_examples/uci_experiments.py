@@ -2,7 +2,7 @@ from sklearn.calibration import CalibratedClassifierCV
 
 import quapy as qp
 from sklearn.linear_model import LogisticRegression
-from classification.methods import PCALR
+from classification.methods import LowRankLogisticRegression
 from method.meta import QuaNet
 from quapy.method.aggregative import CC, ACC, PCC, PACC, MAX, MS, MS2, EMQ, SVMAE, HDy
 from quapy.method.meta import EHDy
@@ -51,7 +51,7 @@ def quantification_models():
 def quantification_cuda_models():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     print(f'Running QuaNet in {device}')
-    learner = PCALR(**newLR().get_params())
+    learner = LowRankLogisticRegression(**newLR().get_params())
     yield 'quanet', QuaNet(learner, SAMPLE_SIZE, checkpointdir=args.checkpointdir, device=device), lr_params
 
 
@@ -137,13 +137,13 @@ def run(experiment):
         # model evaluation
         true_prevalences, estim_prevalences = qp.evaluation.artificial_prevalence_prediction(
             model,
-            test=data.test,
+            test=data.sample,
             sample_size=SAMPLE_SIZE,
             n_prevpoints=21,
-            n_repetitions=100,
+            repeats=100,
             n_jobs=-1 if isinstance(model, qp.method.meta.Ensemble) else 1
         )
-        test_true_prevalence = data.test.prevalence()
+        test_true_prevalence = data.sample.prevalence()
 
         evaluate_experiment(true_prevalences, estim_prevalences)
         save_results(dataset_name, model_name, run, optim_loss,

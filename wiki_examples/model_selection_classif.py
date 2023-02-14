@@ -15,7 +15,7 @@ learner = GridSearchCV(
     param_grid={'C': np.logspace(-4, 5, 10), 'class_weight': ['balanced', None]},
     cv=5)
 model = PCC(learner).fit(dataset.training)
-print(f'model selection ended: best hyper-parameters={model.learner.best_params_}')
+print(f'model selection ended: best hyper-parameters={model.classifier.best_params_}')
 
 # evaluation
 results = qp.evaluation.artificial_sampling_eval(
