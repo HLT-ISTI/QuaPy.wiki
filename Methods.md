@@ -329,7 +329,7 @@ In QuaPy this is possible by using the _OneVsAll_ class.
 
 There are two ways for instantiating this class, _OneVsAllGeneric_ that works for
 any quantifier, and _OneVsAllAggregative_ that is optimized for aggregative quantifiers.
-In general, you can simply use the _getOneVsAll_ function and QuaPy will choose
+In general, you can simply use the _newOneVsAll_ function and QuaPy will choose
 the more convenient of the two.
 
 ```python
@@ -342,7 +342,7 @@ dataset = qp.datasets.fetch_twitter('hcr', pickle=True)
 # let qp know where svmperf is
 qp.environ['SVMPERF_HOME'] = '../svm_perf_quantification'
 
-model = getOneVsAll(SVMQ(), n_jobs=-1)  # run them on parallel
+model = newOneVsAll(SVMQ(), n_jobs=-1)  # run them on parallel
 model.fit(dataset.training)
 estim_prevalence = model.quantify(dataset.test.instances)
 ```
