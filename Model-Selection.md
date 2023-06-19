@@ -114,11 +114,6 @@ model selection ended: best hyper-parameters={'classifier__C': 100.0, 'nbins': 3
 MAE=0.03102
 ```
 
-The parameter _val_split_ can alternatively be used to indicate
-a validation set (i.e., an instance of _LabelledCollection_) instead
-of a proportion. This could be useful if one wants to have control
-on the specific data split to be used across different model selection
-experiments.
 
 ## Targeting a Classification-oriented loss
 
