@@ -253,7 +253,7 @@ class Table:
         return l
 
     def latexTabular(self, benchmark_replace={}, method_replace={}, average=True):
-        tab = ' & '
+        tab = '\multicolumn{1}{c|}{} & '
         tab += ' & '.join([method_replace.get(col, col) for col in self.methods])
         tab += ' \\\\\hline\n'
         for row in self.benchmarks:

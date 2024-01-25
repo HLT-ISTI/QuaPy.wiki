@@ -160,6 +160,8 @@ Some details can be found below:
 
 ## UCI Machine Learning
 
+### Binary datasets
+
 A set of 32 datasets from the [UCI Machine Learning repository](https://archive.ics.uci.edu/ml/datasets.php) 
 used in:
 
@@ -252,6 +254,40 @@ open a "unix compressed file" (extension .Z), which is not directly doable with
 standard Pythons packages like gzip or zip. This file would need to be uncompressed using
 OS-dependent software manually. Information on how to do it will be printed the first
 time the dataset is invoked. 
+* It is a good idea to ignore datasets _acute.a_, _acute.b_ and _balance.2_, since the former two
+are very easy (many classifiers would score 100% accuracy) while the latter is extremely difficult
+  (probably there is some problem with this dataset, the errors it tends to produce are orders of magnitude 
+greater than for other datasets, and this has a disproportionate impact in the average performance).
+
+### Multiclass datasets
+
+A collection of 5 multiclass datasets from the [UCI Machine Learning repository](https://archive.ics.uci.edu/ml/datasets.php). The datasets were first used
+in [this paper](https://arxiv.org/abs/2401.00490) and can be instantiated as follows:
+
+These dataset can be loaded by calling, e.g.:
+
+```python
+import quapy as qp
+data = qp.datasets.fetch_UCIMulticlassDataset('dry-bean', test_split=0.4, verbose=True)
+```
+
+The datasets correspond to all the datasets that can be retrieved from the platform
+using the following filters: 
+* datasets for classification
+* more than 2 classes 
+* containing at least 1,000 instances
+* can be imported using the Python API. 
+
+In these datasets there are no predefined validation partitions. Some statistics are displayed below:
+
+| **Dataset**      | **classes** | **train size** | **test size** |
+|------------------|:-----------:|:--------------:|:-------------:|
+| dry-bean         |      7      |      9527      |      4084     |
+| wine-quality     |      7      |      3428      |      1470     |
+| academic-success |      3      |      3096      |      1328     |
+| digits           |      10     |      3933      |      1687     |
+| letter           |      26     |      14000     |      6000     |
+
 
 ## LeQua Datasets
 

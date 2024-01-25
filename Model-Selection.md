@@ -44,7 +44,7 @@ The following is an example (also included in the examples folder) of model sele
 ```python
 import quapy as qp
 from quapy.protocol import APP
-from quapy.method.aggregative import DistributionMatching
+from quapy.method.aggregative import DMy
 from sklearn.linear_model import LogisticRegression
 import numpy as np
 
@@ -52,7 +52,7 @@ import numpy as np
 In this example, we show how to perform model selection on a DistributionMatching quantifier.
 """
 
-model = DistributionMatching(LogisticRegression())
+model = DMy(LogisticRegression())
 
 qp.environ['SAMPLE_SIZE'] = 100
 qp.environ['N_JOBS'] = -1  # explore hyper-parameters in parallel
@@ -76,7 +76,7 @@ protocol = APP(validation)
 # in order to let the quantifier know this hyper-parameter belongs to its underlying
 # classifier.
 param_grid = {
-    'classifier__C': np.logspace(-3,3,7),
+    'classifier__C': np.logspace(-3, 3, 7),
     'nbins': [8, 16, 32, 64],
 }
 
@@ -85,7 +85,7 @@ model = qp.model_selection.GridSearchQ(
     param_grid=param_grid,
     protocol=protocol,
     error='mae',  # the error to optimize is the MAE (a quantification-oriented loss)
-    refit=True,   # retrain on the whole labelled set once done
+    refit=True,  # retrain on the whole labelled set once done
     verbose=True  # show information as the process goes on
 ).fit(training)
 
@@ -138,7 +138,7 @@ learner = GridSearchCV(
     LogisticRegression(),
     param_grid={'C': np.logspace(-4, 5, 10), 'class_weight': ['balanced', None]},
     cv=5)
-model = DistributionMatching(learner).fit(dataset.training)
+model = DistributionMatching(learner).fit(dataset.data)
 ```
 
 However, this is conceptually flawed, since the model should be

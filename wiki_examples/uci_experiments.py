@@ -127,11 +127,11 @@ def run(experiment):
                 timeout=60 * 60,
                 verbose=True
             )
-            model_selection.fit(data.training)
+            model_selection.fit(data.data)
             model = model_selection.best_model()
             best_params = model_selection.best_params_
         else:
-            model.fit(data.training)
+            model.fit(data.data)
             best_params = {}
 
         # model evaluation
@@ -148,7 +148,7 @@ def run(experiment):
         evaluate_experiment(true_prevalences, estim_prevalences)
         save_results(dataset_name, model_name, run, optim_loss,
                      true_prevalences, estim_prevalences,
-                     data.training.prevalence(), test_true_prevalence,
+                     data.data.prevalence(), test_true_prevalence,
                      best_params)
 
 

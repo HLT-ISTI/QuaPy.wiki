@@ -149,7 +149,7 @@ for sampling from the unit-simplex as many vectors of prevalence values as indic
 in the _repeats_ parameter. UPP can be instantiated as:
 
 ```python
-protocol = qp.protocol.UPP(test, repeats=100)
+protocol = qp.in_protocol.UPP(test, repeats=100)
 ```
 
 This is the most convenient protocol for datasets
@@ -169,7 +169,7 @@ All other things being equal, this protocol can be used just like APP or UPP,
 and is instantiated via:
 
 ```python
-protocol = qp.protocol.NPP(test, repeats=100)
+protocol = qp.in_protocol.NPP(test, repeats=100)
 ```
 
 ## Other protocols
