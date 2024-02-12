@@ -14,19 +14,9 @@ which are implemented in QuaPy and explained here.
 
 ## Error Measures
 
-The module quapy.error implements the following error measures for quantification:
-* _mae_: mean absolute error
-* _mrae_: mean relative absolute error
-* _mse_: mean squared error
-* _mkld_: mean Kullback-Leibler Divergence
-* _mnkld_: mean normalized Kullback-Leibler Divergence
+The module quapy.error implements the most popular error measures for quantification, e.g., mean absolute error (_mae_), mean relative absolute error (_mrae_), among others. For each such measure (e.g., _mrae_) there are corresponding functions (e.g., _rae_) that do not average the results across samples.
 
-Functions _ae_, _rae_, _se_, _kld_, and _nkld_ are also available,
-which return the individual errors (i.e., without averaging the whole).
-
-Some errors of classification are also available:
-* _acce_: accuracy error (1-accuracy)
-* _f1e_: F-1 score error (1-F1 score)
+Some errors of classification are also available, e.g., accuracy error (_acce_) or F-1 error (_f1e_).
 
 The error functions implement the following interface, e.g.:
 
