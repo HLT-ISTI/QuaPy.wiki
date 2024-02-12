@@ -41,7 +41,7 @@ if __name__ == '__main__':
                         help='path to the directory where to store the results')
     args = parser.parse_args()
 
-    datasets = qp.datasets.UCI_DATASETS
+    datasets = qp.datasets.UCI_BINARY_DATASETS
     datasets.remove('acute.a')
     datasets.remove('acute.b')
     datasets.remove('iris.1')

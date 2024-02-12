@@ -25,8 +25,8 @@ print('\n'.join(tab))
 
 tab = ['| Dataset | classes | instances | features | prev | type |',
        '|---|:---:|:---:|:---:|:---:|---| ']
-for datasetname in qp.datasets.UCI_DATASETS:
-    data = qp.datasets.fetch_UCILabelledCollection(datasetname)
+for datasetname in qp.datasets.UCI_BINARY_DATASETS:
+    data = qp.datasets.fetch_UCIBinaryLabelledCollection(datasetname)
     stats = data.stats()
     datatype = 'dense'
     tab.append('| '+' | '.join(str(x) for x in [datasetname, stats['classes'], stats['instances'], stats['features'], stats['prevs'], datatype]) + ' |')

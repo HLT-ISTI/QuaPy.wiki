@@ -107,7 +107,7 @@ def run(experiment):
     optim_loss, dataset_name, (model_name, model, hyperparams) = experiment
     if dataset_name in ['acute.a', 'acute.b', 'iris.1']: return
 
-    collection = qp.datasets.fetch_UCILabelledCollection(dataset_name)
+    collection = qp.datasets.fetch_UCIBinaryLabelledCollection(dataset_name)
     for run, data in enumerate(qp.data.Dataset.kFCV(collection, nfolds=N_FOLDS, nrepeats=N_REPEATS)):
         if is_already_computed(dataset_name, model_name, run=run, optim_loss=optim_loss):
             print(f'result for dataset={dataset_name} model={model_name} loss={optim_loss} already computed.')
@@ -127,11 +127,11 @@ def run(experiment):
                 timeout=60 * 60,
                 verbose=True
             )
-            model_selection.fit(data.data)
+            model_selection.fit(data.train)
             model = model_selection.best_model()
             best_params = model_selection.best_params_
         else:
-            model.fit(data.data)
+            model.fit(data.train)
             best_params = {}
 
         # model evaluation
@@ -148,7 +148,7 @@ def run(experiment):
         evaluate_experiment(true_prevalences, estim_prevalences)
         save_results(dataset_name, model_name, run, optim_loss,
                      true_prevalences, estim_prevalences,
-                     data.data.prevalence(), test_true_prevalence,
+                     data.train.prevalence(), test_true_prevalence,
                      best_params)
 
 
@@ -168,7 +168,7 @@ if __name__ == '__main__':
     qp.environ['SVMPERF_HOME'] = args.svmperfpath
 
     optim_losses = ['mae']
-    datasets = qp.datasets.UCI_DATASETS
+    datasets = qp.datasets.UCI_BINARY_DATASETS
 
     models = quantification_models()
     qp.util.parallel(run, itertools.product(optim_losses, datasets, models), n_jobs=N_JOBS)

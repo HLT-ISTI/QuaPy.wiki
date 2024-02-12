@@ -138,7 +138,7 @@ learner = GridSearchCV(
     LogisticRegression(),
     param_grid={'C': np.logspace(-4, 5, 10), 'class_weight': ['balanced', None]},
     cv=5)
-model = DistributionMatching(learner).fit(dataset.data)
+model = DistributionMatching(learner).fit(dataset.train)
 ```
 
 However, this is conceptually flawed, since the model should be

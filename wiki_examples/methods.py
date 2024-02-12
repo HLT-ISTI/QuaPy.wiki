@@ -119,7 +119,7 @@ from classification.neural import NeuralClassifierTrainer, CNNnet
 
 qp.environ['SAMPLE_SIZE'] = 100
 # dataset = qp.datasets.fetch_reviews('kindle', pickle=True)
-dataset = qp.datasets.fetch_UCIDataset('yeast')
+dataset = qp.datasets.fetch_UCIBinaryDataset('yeast')
 
 # convert words to numerical indexes
 # qp.data.preprocessing.index(dataset, min_df=5, inplace=True)

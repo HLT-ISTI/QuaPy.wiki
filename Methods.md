@@ -380,7 +380,7 @@ from quapy.method.aggregative import ACC
 from quapy.method.meta import Ensemble
 from sklearn.linear_model import LogisticRegression
 
-dataset = qp.datasets.fetch_UCIDataset('haberman')
+dataset = qp.datasets.fetch_UCIBinaryDataset('haberman')
 
 model = Ensemble(quantifier=ACC(LogisticRegression()), size=30, policy='ave', n_jobs=-1)
 model.fit(dataset.training)

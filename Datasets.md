@@ -179,7 +179,8 @@ These dataset can be loaded by calling, e.g.:
 
 ```python
 import quapy as qp
-data = qp.datasets.fetch_UCIDataset('yeast', verbose=True)
+
+data = qp.datasets.fetch_UCIBinaryDataset('yeast', verbose=True)
 ```
 
 This call will return a _Dataset_ object in which the training and
@@ -194,9 +195,10 @@ training+test dataset at a time, following a kFCV protocol:
 
 ```python
 import quapy as qp
-collection = qp.datasets.fetch_UCILabelledCollection("yeast")
+
+collection = qp.datasets.fetch_UCIBinaryLabelledCollection("yeast")
 for data in qp.data.Dataset.kFCV(collection, nfolds=5, nrepeats=2):
-    ...
+  ...
 ```
 
 Above code will allow to conduct a 2x5FCV evaluation on the "yeast" dataset.
@@ -264,10 +266,16 @@ greater than for other datasets, and this has a disproportionate impact in the a
 A collection of 5 multiclass datasets from the [UCI Machine Learning repository](https://archive.ics.uci.edu/ml/datasets.php). The datasets were first used
 in [this paper](https://arxiv.org/abs/2401.00490) and can be instantiated as follows:
 
-These dataset can be loaded by calling, e.g.:
-
 ```python
 import quapy as qp
+data = qp.datasets.fetch_UCIMulticlassLabelledCollection('dry-bean', test_split=0.4, verbose=True)
+```
+
+There are no pre-defined train-test partitions for these datasets, but you can easily create your own with the
+`split_stratified` method, e.g., `data.split_stratified()`. This is equivalent 
+to calling the following method directly:
+
+```python
 data = qp.datasets.fetch_UCIMulticlassDataset('dry-bean', test_split=0.4, verbose=True)
 ```
 
@@ -278,7 +286,7 @@ using the following filters:
 * containing at least 1,000 instances
 * can be imported using the Python API. 
 
-In these datasets there are no predefined validation partitions. Some statistics are displayed below:
+Some statistics about these datasets are displayed below:
 
 | **Dataset**      | **classes** | **train size** | **test size** |
 |------------------|:-----------:|:--------------:|:-------------:|
@@ -289,9 +297,9 @@ In these datasets there are no predefined validation partitions. Some statistics
 | letter           |      26     |      14000     |      6000     |
 
 
-## LeQua Datasets
+## LeQua 2022 Datasets
 
-QuaPy also provides the datasets used for the LeQua competition.
+QuaPy also provides the datasets used for the LeQua 2022 competition.
 In brief, there are 4 tasks (T1A, T1B, T2A, T2B) having to do with text quantification
 problems. Tasks T1A and T1B provide documents in vector form, while T2A and T2B provide 
 raw documents instead.
@@ -328,6 +336,45 @@ For further details on the datasets, we refer to the original
 Esuli, A., Moreo, A., Sebastiani, F., & Sperduti, G. (2022).
 A Detailed Overview of LeQua@ CLEF 2022: Learning to Quantify.
 ```
+
+## IFCB Plankton dataset
+
+IFCB is a dataset of plankton species in water samples hosted in `Zenodo <https://zenodo.org/records/10036244>`_.
+This dataset is based on the data available publicly at `WHOI-Plankton repo <https://github.com/hsosik/WHOI-Plankton>`_
+and in the scripts for the processing are available at `P. González's repo <https://github.com/pglez82/IFCB_Zenodo>`_.
+
+This dataset comes with precomputed features for testing quantification algorithms.
+
+Some statistics:
+
+|                 | **Training** | **Validation** | **Test** |
+|-----------------|:------------:|:--------------:|:--------:|
+| samples         |      200     |       86       |    678   |
+| total instances |    584474    |     246916     |  2626429 |
+| mean per sample |    2922.3    |     2871.1     |  3873.8  |
+| min per sample  |      266     |       59       |    33    |
+| max per sample  |     6645     |      7375      |   9112   |
+
+The number of features is 512, while the number of classes is 50.
+In terms of prevalence, the mean is 0.020, the minimum is 0, and the maximum is 0.978.
+
+The dataset can be loaded for model selection (`for_model_selection=True`, thus returning the training and validation) 
+or for test (`for_model_selection=False`, thus returning the training+validation and the test). 
+
+Additionally, the training can be interpreted as a list (a generator) of samples (`single_sample_train=False`)
+or as a single training set (`single_sample_train=True`).
+
+Example:
+
+```python
+train, val_gen = qp.datasets.fetch_IFCB(for_model_selection=True, single_sample_train=True)
+# ... model selection
+
+train, test_gen = qp.datasets.fetch_IFCB(for_model_selection=False, single_sample_train=True)
+# ... train and evaluation
+```
+
+
 
 ## Adding Custom Datasets
 
