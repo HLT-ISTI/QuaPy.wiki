@@ -1,14 +1,14 @@
 # Quantification Methods
 
 Quantification methods can be categorized as belonging to
-_aggregative_ and _non-aggregative_ groups. 
-Most methods included in QuaPy at the moment are of type _aggregative_
+`aggregative` and `non-aggregative` groups. 
+Most methods included in QuaPy at the moment are of type `aggregative`
 (though we plan to add many more methods in the near future), i.e.,
 are methods characterized by the fact that
 quantification is performed as an aggregation function of the individual
 products of classification.
 
-Any quantifier in QuaPy shoud extend the class _BaseQuantifier_,
+Any quantifier in QuaPy shoud extend the class `BaseQuantifier`,
 and implement some abstract methods:
 ```python
     @abstractmethod
@@ -20,60 +20,84 @@ and implement some abstract methods:
 The meaning of those functions should be familiar to those
 used to work with scikit-learn since the class structure of QuaPy
 is directly inspired by scikit-learn's _Estimators_. Functions
-_fit_ and _quantify_ are used to train the model and to provide
+`fit` and `quantify` are used to train the model and to provide
 class estimations (the reason why
 scikit-learn' structure has not been adopted _as is_ in QuaPy responds to 
-the fact that scikit-learn's _predict_ function is expected to return
+the fact that scikit-learn's `predict` function is expected to return
 one output for each input element --e.g., a predicted label for each
 instance in a sample-- while in quantification the output for a sample
 is one single array of class prevalences).
 Quantifiers also extend from scikit-learn's `BaseEstimator`, in order
-to simplify the use of _set_params_ and _get_params_ used in 
+to simplify the use of `set_params` and `get_params` used in 
 [model selector](https://github.com/HLT-ISTI/QuaPy/wiki/Model-Selection).
 
 ## Aggregative Methods
 
 All quantification methods are implemented as part of the
-_qp.method_ package. In particular, _aggregative_ methods are defined in
-_qp.method.aggregative_, and extend _AggregativeQuantifier(BaseQuantifier)_.
-The methods that any _aggregative_ quantifier must implement are:
+`qp.method` package. In particular, `aggregative` methods are defined in
+`qp.method.aggregative`, and extend `AggregativeQuantifier(BaseQuantifier)`.
+The methods that any `aggregative` quantifier must implement are:
 
 ```python
     @abstractmethod
-    def fit(self, data: LabelledCollection, fit_learner=True): ...
+    def aggregation_fit(self, classif_predictions: LabelledCollection, data: LabelledCollection):
 
     @abstractmethod
     def aggregate(self, classif_predictions:np.ndarray): ...
 ```
 
-since, as mentioned before, aggregative methods base their prediction on the
-individual predictions of a classifier. Indeed, a default implementation
-of _BaseQuantifier.quantify_ is already provided, which looks like:
+These two functions replace the `fit` and `quantify` methods, since those
+come with default implementations. The `fit` function is provided and amounts to: 
 
 ```python
-    def quantify(self, instances):
+def fit(self, data: LabelledCollection, fit_classifier=True, val_split=None):
+    self._check_init_parameters()
+    classif_predictions = self.classifier_fit_predict(data, fit_classifier, predict_on=val_split)
+    self.aggregation_fit(classif_predictions, data)
+    return self
+```
+
+Note that this function fits the classifier, and generates the predictions. This is assumed
+to be a routine common to all aggregative quantifiers, and is provided by QuaPy. What remains 
+ahead is to define the `aggregation_fit` function, that takes as input the classifier predictions 
+and the original training data (this latter is typically unused). The classifier predictions
+can be:
+- confidence scores: quantifiers inheriting directly from `AggregativeQuantifier`
+- crips predictions: quantifiers inheriting from `AggregativeCrispQuantifier`
+- posterior probabilities: quantifiers inheriting from `AggregativeSoftQuantifier`
+- _anything_: custom quantifiers overriding the `classify` method
+
+Note also that the `fit` method also calls `_check_init_parameters`; this function is meant to be
+overriden (if needed) and allows the method to quickly raise any exception based on any inconsistency
+found in the `__init__` arguments, thus avoiding to break after training the classifier and generating
+predictions.
+
+Similarly, the function `quantify` is provided, and amounts to:
+
+```python
+def quantify(self, instances):
     classif_predictions = self.classify(instances)
     return self.aggregate(classif_predictions)
 ```
+
+in which only the function `aggregate` is required to be overriden in most cases.
+
 Aggregative quantifiers are expected to maintain a classifier (which is
-accessed through the _@property_ _classifier_). This classifier is
+accessed through the `@property` `classifier`). This classifier is
 given as input to the quantifier, and can be already fit
-on external data (in which case, the _fit_learner_ argument should
+on external data (in which case, the `fit_learner` argument should
 be set to False), or be fit by the quantifier's fit (default).
 
-Another class of _aggregative_ methods are the _probabilistic_ 
-aggregative methods, that should inherit from the abstract class
-_AggregativeProbabilisticQuantifier(AggregativeQuantifier)_.
-The particularity of _probabilistic_ aggregative methods (w.r.t. 
-non-probabilistic ones), is that the default quantifier is defined
-in terms of the posterior probabilities returned by a probabilistic
-classifier, and not by the crisp decisions of a hard classifier.
-In any case, the interface _classify(instances)_ remains unchanged. 
-
-One advantage of _aggregative_ methods (either probabilistic or not)
-is that the evaluation according to any sampling procedure (e.g., 
-the [artificial sampling protocol](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation))
-can be achieved very efficiently, since the entire set can be pre-classified
+The above patterns (in training: fit the classifier, then fit the aggregation; 
+in test: classify, then aggregate) allows QuaPy to optimize many internal procedures.
+In particular, the model selection routing takes advantage of this two-step process
+and generates classifiers only for the valid combinations of hyperparameters of the 
+classifier, and then _clones_ these classifiers and explores the combinations
+of hyperparameters that are specific to the quantifier (this can result in huge
+time savings).
+Concerning the inference phase, this two-step process allow the evaluation of many 
+standard protocols (e.g., the [artificial sampling protocol](https://github.com/HLT-ISTI/QuaPy/wiki/Evaluation)) to be
+carried out very efficiently. The reason is that the entire set can be pre-classified
 once, and the quantification estimations for different samples can directly
 reuse these predictions, without requiring to classify each element every time.
 QuaPy leverages this property to speed-up any procedure having to do with
@@ -120,18 +144,19 @@ Note that the adjusted variants (ACC and PACC) need to estimate
 some parameters for performing the adjustment (e.g., the 
 _true positive rate_ and the _false positive rate_ in case of
 binary classification) that are estimated on a validation split
-of the labelled set. In this case, the __init__ method of
-ACC defines an additional parameter, _val_split_ which, by
-default, is set to 0.4 and so, the 40% of the labelled data
+of the labelled set. In this case, the `__init__` method of
+ACC defines an additional parameter, `val_split`. If this parameter
+is set to a float in [0,1] representing a fraction (e.g., 0.4) 
+then that fraction of labelled data (e.g., 40%) 
 will be used for estimating the parameters for adjusting the
 predictions. This parameters can also be set with an integer,
 indicating that the parameters should be estimated by means of
 _k_-fold cross-validation, for which the integer indicates the
-number _k_ of folds. Finally, _val_split_ can be set to a 
-specific held-out validation set (i.e., an instance of _LabelledCollection_).
+number _k_ of folds (the default value is 5). Finally, `val_split` can be set to a 
+specific held-out validation set (i.e., an instance of `LabelledCollection`).
 
-The specification of _val_split_ can be
-postponed to the invokation of the fit method (if _val_split_ was also
+The specification of `val_split` can be
+postponed to the invokation of the fit method (if `val_split` was also
 set in the constructor, the one specified at fit time would prevail), 
 e.g.:
 
@@ -155,24 +180,35 @@ In this case, QuaPy will print:
 The learner LinearSVC does not seem to be probabilistic. The learner will be calibrated.
 classifier: CalibratedClassifierCV(base_estimator=LinearSVC(), cv=5)
 ```
-The first output indicates that the learner (_LinearSVC_ in this case)
+The first output indicates that the learner (`LinearSVC` in this case)
 is not a probabilistic classifier (i.e., it does not implement the 
-_predict_proba_ method) and so, the classifier will be converted to
+`predict_proba` method) and so, the classifier will be converted to
 a probabilistic one through [calibration](https://scikit-learn.org/stable/modules/calibration.html).
 As a result, the classifier that is printed in the second line points
-to a _CalibratedClassifier_ instance. Note that calibration can only
-be applied to hard classifiers when _fit_learner=True_; an exception 
+to a `CalibratedClassifier` instance. Note that calibration can only
+be applied to hard classifiers when `fit_learner=True`; an exception 
 will be raised otherwise.
 
 Lastly, everything we said aboud ACC and PCC
 applies to PACC as well.
 
+_New in v0.1.8_: quantifiers ACC and PACC now have one additional argument
+in the constructor: `solver`, that specifies how to resolve the adjustment problem.
+The options are `exact`, which tries to solve the system of linear equations
+(as originally proposed), and `minimize`, which instead tries to minimize a loss
+function. The latter to yield better results in cases in which
+the misclassification rate matrix is ill-defined (see 
+[Bunse, M. "On Multi-Class Extensions of Adjusted Classify and Count", 
+on proceedings of the 2nd International Workshop on Learning to Quantify: Methods and Applications (LQ 2022), 
+ECML/PKDD 2022, Grenoble (France)](https://lq-2022.github.io/proceedings/CompleteVolume.pdf))
+and has become the default behavior in QuaPy.
+
 
 ### Expectation Maximization (EMQ)
 
 The Expectation Maximization Quantifier (EMQ), also known as
-the SLD, is available at _qp.method.aggregative.EMQ_ or via the 
-alias _qp.method.aggregative.ExpectationMaximizationQuantifier_. 
+the SLD, is available at `qp.method.aggregative.EMQ` or via the 
+alias `qp.method.aggregative.ExpectationMaximizationQuantifier`. 
 The method is described in:
 
 _Saerens, M., Latinne, P., and Decaestecker, C. (2002). Adjusting the outputs of a classifier
@@ -200,11 +236,11 @@ estim_prevalence = model.quantify(dataset.test.instances)
 ```
 
 _New in v0.1.7_: EMQ now accepts two new parameters in the construction method, namely
-_exact_train_prev_ which allows to use the true training prevalence as the departing
+`exact_train_prev` which allows to use the true training prevalence as the departing
 prevalence estimation (default behaviour), or instead an approximation of it as 
 suggested by [Alexandari et al. (2020)](http://proceedings.mlr.press/v119/alexandari20a.html) 
-(by setting _exact_train_prev=False_).
-The other parameter is _recalib_ which allows to indicate a calibration method, among those
+(by setting `exact_train_prev=False`).
+The other parameter is `recalib` which allows to indicate a calibration method, among those
 proposed by [Alexandari et al. (2020)](http://proceedings.mlr.press/v119/alexandari20a.html),
 including the Bias-Corrected Temperature Scaling, Vector Scaling, etc.
 See the API documentation for further details. 
@@ -216,17 +252,17 @@ Implementation of the method based on the Hellinger Distance y (HDy) proposed by
 [González-Castro, V., Alaiz-Rodrı́guez, R., and Alegre, E. (2013). Class distribution
 estimation based on the Hellinger distance. Information Sciences, 218:146–164.](https://www.sciencedirect.com/science/article/pii/S0020025512004069)
 
-It is implemented in _qp.method.aggregative.HDy_ (also accessible
-through the allias _qp.method.aggregative.HellingerDistanceY_).
+It is implemented in `qp.method.aggregative.HDy` (also accessible
+through the allias `qp.method.aggregative.HellingerDistanceY`).
 This method works with a probabilistic classifier (hard classifiers
 can be used as well and will be calibrated) and requires a validation
 set to estimate parameter for the mixture model. Just like 
-ACC and PACC, this quantifier receives a _val_split_ argument
+ACC and PACC, this quantifier receives a `val_split` argument
 in the constructor (or in the fit method, in which case the previous
 value is overridden) that can either be a float indicating the proportion
 of training data to be taken as the validation set (in a random
 stratified split), or a validation set (i.e., an instance of 
-_LabelledCollection_) itself. 
+`LabelledCollection`) itself. 
 
 HDy was proposed as a binary classifier and the implementation
 provided in QuaPy accepts only binary datasets. 
@@ -278,14 +314,14 @@ as the underlying classifier, properly set to optimize for the desired loss.
  
 In QuaPy, this can be more achieved by calling the functions:
 
-* _newSVMQ_: returns the quantification method called SVM(Q) that optimizes for the metric _Q_ defined 
+* `newSVMQ`: returns the quantification method called SVM(Q) that optimizes for the metric _Q_ defined 
 in [_Barranquero, J., Díez, J., and del Coz, J. J. (2015). Quantification-oriented learning based
 on reliable classifiers. Pattern Recognition, 48(2):591–604._](https://www.sciencedirect.com/science/article/pii/S003132031400291X) 
-* _newSVMKLD_ and _newSVMNKLD_: returns the quantification method called SVM(KLD) and SVM(nKLD), standing for 
+* `newSVMKLD` and `newSVMNKLD`: returns the quantification method called SVM(KLD) and SVM(nKLD), standing for 
     Kullback-Leibler Divergence and Normalized Kullback-Leibler Divergence, as proposed in [_Esuli, A. and Sebastiani, F. (2015). 
     Optimizing text quantifiers for multivariate loss functions. 
     ACM Transactions on Knowledge Discovery and Data, 9(4):Article 27._](https://dl.acm.org/doi/abs/10.1145/2700406)
-* _newSVMAE_ and _newSVMRAE_: returns a quantification method called SVM(AE) and SVM(RAE) that optimizes for the (Mean) Absolute Error and for the
+* `newSVMAE` and `newSVMRAE`: returns a quantification method called SVM(AE) and SVM(RAE) that optimizes for the (Mean) Absolute Error and for the
   (Mean) Relative Absolute Error, as first used by 
     [_Moreo, A. and Sebastiani, F. (2021). Tweet sentiment quantification: An experimental re-evaluation. PLOS ONE 17 (9), 1-23._](https://arxiv.org/abs/2011.02552)
 
@@ -294,13 +330,13 @@ QuaPy in order to make available ELM variants for what nowadays
 are considered the most well-behaved evaluation metrics in quantification.
 
 In order to make these models work, you would need to run the script
-_prepare_svmperf.sh_ (distributed along with QuaPy) that
-downloads _SVMperf_' source code, applies a patch that 
+`prepare_svmperf.sh` (distributed along with QuaPy) that
+downloads `SVMperf`' source code, applies a patch that 
 implements the quantification oriented losses, and compiles the
 sources.
 
 If you want to add any custom loss, you would need to modify
-the source code of _SVMperf_ in order to implement it, and
+the source code of `SVMperf` in order to implement it, and
 assign a valid loss code to it. Then you must re-compile 
 the whole thing and instantiate the quantifier in QuaPy
 as follows:
@@ -318,18 +354,18 @@ svmperf.valid_losses['mycustomloss'] = 28
 model = qp.method.aggregative.ELM(loss='mycustomloss')
 ```
 
-All ELM are binary quantifiers since they rely on _SVMperf_, that
+All ELM are binary quantifiers since they rely on `SVMperf`, that
 currently supports only binary classification.
 ELM variants (any binary quantifier in general) can be extended
 to operate in single-label scenarios trivially by adopting a 
 "one-vs-all" strategy (as, e.g., in 
 [_Gao, W. and Sebastiani, F. (2016). From classification to quantification in tweet sentiment
 analysis. Social Network Analysis and Mining, 6(19):1–22_](https://link.springer.com/article/10.1007/s13278-016-0327-z)).
-In QuaPy this is possible by using the _OneVsAll_ class.
+In QuaPy this is possible by using the `OneVsAll` class.
 
-There are two ways for instantiating this class, _OneVsAllGeneric_ that works for
-any quantifier, and _OneVsAllAggregative_ that is optimized for aggregative quantifiers.
-In general, you can simply use the _newOneVsAll_ function and QuaPy will choose
+There are two ways for instantiating this class, `OneVsAllGeneric` that works for
+any quantifier, and `OneVsAllAggregative` that is optimized for aggregative quantifiers.
+In general, you can simply use the `newOneVsAll` function and QuaPy will choose
 the more convenient of the two.
 
 ```python
@@ -350,13 +386,34 @@ estim_prevalence = model.quantify(dataset.test.instances)
 Check the examples _[explicit_loss_minimization.py](..%2Fexamples%2Fexplicit_loss_minimization.py)_
 and [one_vs_all.py](..%2Fexamples%2Fone_vs_all.py) for more details.
 
+### Kernel Density Estimation methods (KDEy)
+
+_New in v0.1.8_: QuaPy now provides implementations for the three variants
+of KDE-based methods proposed in 
+_[Moreo, A., González, P. and del Coz, J.J., 2023. 
+Kernel Density Estimation for Multiclass Quantification. 
+arXiv preprint arXiv:2401.00490.](https://arxiv.org/abs/2401.00490)_. 
+The variants differ in the divergence metric to be minimized:
+
+- KDEy-HD: minimizes the (squared) Hellinger Distance and solves the problem via a Monte Carlo approach
+- KDEy-CS: minimizes the Cauchy-Schwarz divergence and solves the problem via a closed-form solution
+- KDEy-ML: minimizes the Kullback-Leibler divergence and solves the problem via maximum-likelihood
+
+These methods are specifically devised for multiclass problems (although they can tackle 
+binary problems too). 
+
+All KDE-based methods depend on the hyperparameter `bandwidth` of the kernel. Typical values
+that can be explored in model selection range in [0.01, 0.25]. The methods' performance
+vary smoothing with smooth variations of this hyperparameter.
+
+
 ## Meta Models
 
 By _meta_ models we mean quantification methods that are defined on top of other
 quantification methods, and that thus do not squarely belong to the aggregative nor
 the non-aggregative group (indeed, _meta_ models could use quantifiers from any of those
 groups).
-_Meta_ models are implemented in the _qp.method.meta_ module.
+_Meta_ models are implemented in the `qp.method.meta` module.
 
 ### Ensembles
 
@@ -393,7 +450,7 @@ Other aggregation policies implemented in QuaPy include:
 * _any valid quantification measure_ (e.g., 'mse') for performing a static selection based on
 the performance estimated for each member of the ensemble in terms of that evaluation metric.
   
-When using any of the above options, it is important to set the _red_size_ parameter, which 
+When using any of the above options, it is important to set the `red_size` parameter, which 
 informs of the number of members to retain.
 
 Please, check the [model selection](https://github.com/HLT-ISTI/QuaPy/wiki/Model-Selection)
@@ -408,7 +465,7 @@ A recurrent neural network for sentiment quantification.
 In Proceedings of the 27th ACM International Conference on 
 Information and Knowledge Management (pp. 1775-1778)._](https://dl.acm.org/doi/abs/10.1145/3269206.3269287)
 
-This model requires _torch_ to be installed. 
+This model requires `torch` to be installed. 
 QuaNet also requires a classifier that can provide embedded representations
 of the inputs. 
 In the original paper, QuaNet was tested using an LSTM as the base classifier.
