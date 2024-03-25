@@ -63,7 +63,7 @@ ahead is to define the `aggregation_fit` function, that takes as input the class
 and the original training data (this latter is typically unused). The classifier predictions
 can be:
 - confidence scores: quantifiers inheriting directly from `AggregativeQuantifier`
-- crips predictions: quantifiers inheriting from `AggregativeCrispQuantifier`
+- crisp predictions: quantifiers inheriting from `AggregativeCrispQuantifier`
 - posterior probabilities: quantifiers inheriting from `AggregativeSoftQuantifier`
 - _anything_: custom quantifiers overriding the `classify` method
 
@@ -192,17 +192,48 @@ will be raised otherwise.
 Lastly, everything we said aboud ACC and PCC
 applies to PACC as well.
 
-_New in v0.1.8_: quantifiers ACC and PACC now have one additional argument
-in the constructor: `solver`, that specifies how to resolve the adjustment problem.
-The options are `exact`, which tries to solve the system of linear equations
-(as originally proposed), and `minimize`, which instead tries to minimize a loss
-function. The latter to yield better results in cases in which
-the misclassification rate matrix is ill-defined (see 
-[Bunse, M. "On Multi-Class Extensions of Adjusted Classify and Count", 
-on proceedings of the 2nd International Workshop on Learning to Quantify: Methods and Applications (LQ 2022), 
-ECML/PKDD 2022, Grenoble (France)](https://lq-2022.github.io/proceedings/CompleteVolume.pdf))
-and has become the default behavior in QuaPy.
+_New in v0.1.9_: quantifiers ACC and PACC now have three additional arguments: `method`, `solver` and `norm`:
 
+* Argument `method` specifies how to solve, for `p`, the linear system `q = Mp` (where `q` is the unadjusted counts for the
+test sample, `M` contains the class-conditional unadjusted counts --i.e., the missclassification rates-- and `p` is the
+sought prevalence vector):
+    * option `"inversion"`: attempts to invert matrix `M`, thus solving `Minv q = p`. In degenerated cases, this
+      inversion may not exist. In such cases, the method defaults to returning `q` (the unadjusted counts)
+    * option `"invariant-ratio""` uses the invariant ratio estimator system proposed in Remark 5 of 
+[Vaz, A.F., Izbicki F. and Stern, R.B. "Quantification Under Prior Probability Shift: the Ratio Estimator 
+and its Extensions", in Journal of Machine Learning Research 20 (2019)](https://jmlr.csail.mit.edu/papers/volume20/18-456/18-456.pdf).
+
+* Argument `solver` specifies how to solve the linear system.
+  * `"exact-raise"` solves the system of linear equations and raises an exception if the system is not solvable
+  * `"exact-cc"` returns the original unadjusted count if the system is not solvable 
+  * `"minimize"`  minimizes the L2 norm of :math:`|Mp-q|`. This one generally works better, and is the
+          default parameter. More details about this can be consulted in 
+  [Bunse, M. "On Multi-Class Extensions of Adjusted Classify and Count", 
+  on proceedings of the 2nd International Workshop on Learning to Quantify: Methods and Applications (LQ 2022), 
+  ECML/PKDD 2022, Grenoble (France)](https://lq-2022.github.io/proceedings/CompleteVolume.pdf)).
+
+* Argument `norm` specifies how to normalize the estimate `p` when the vector lies outside of the probability simplex. 
+Options are:
+  * `"clip"` which clips the values to range `[0, 1]` and then L1-normalizes the vector
+  * `"mapsimplex"` which projects the results on the probability simplex, as proposed by Vaz et al. in 
+  [Remark 5 of Vaz, et. (2019)](https://jmlr.csail.mit.edu/papers/volume20/18-456/18-456.pdf). This implementation 
+  relies on [Mathieu Blondel's `projection_simplex_sort`](https://gist.github.com/mblondel/6f3b7aaad90606b98f71))
+  * `"condsoftmax"`  applies softmax normalization only if the prevalence vector lies outside of the probability simplex.
+
+
+#### BayesianCC (_New in v0.1.9_!)
+
+The `BayesianCC` is a variant of ACC introduced in 
+[Ziegler, A. and Czyż, P. "Bayesian quantification with black-box estimators", arXiv (2023)](https://arxiv.org/abs/2302.09159), 
+which models the probabilities `q = Mp` using latent random variables with weak Bayesian priors, rather than 
+plug-in probability estimates. In particular, it uses Markov Chain Monte Carlo sampling to find the values of 
+`p` compatible with the observed quantities.
+The `aggregate` method returns the posterior mean and the `get_prevalence_samples` method can be used to find 
+uncertainty around `p` estimates (conditional on the observed data and the trained classifier) 
+and is suitable for problems in which the `q = Mp` matrix is nearly non-invertible.
+
+Note that this quantification method requires `val_split` to be a `float` and installation of additional dependencies (`$ pip install quapy[bayes]`) needed to run Markov chain Monte Carlo sampling. Markov Chain Monte Carlo is is slower than matrix inversion methods, but is guaranteed to sample proper probability vectors, so no clipping strategies are required.
+An example presenting how to run the method and use posterior samples is available in `examples/bayesian_quantification.py`.
 
 ### Expectation Maximization (EMQ)
 
