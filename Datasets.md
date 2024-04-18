@@ -276,7 +276,7 @@ There are no pre-defined train-test partitions for these datasets, but you can e
 to calling the following method directly:
 
 ```python
-data = qp.datasets.fetch_UCIMulticlassDataset('dry-bean', test_split=0.4, verbose=True)
+data = qp.datasets.fetch_UCIMulticlassDataset('dry-bean', min_test_split=0.4, verbose=True)
 ```
 
 The datasets correspond to all the datasets that can be retrieved from the platform
